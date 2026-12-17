@@ -1,0 +1,62 @@
+[
+  {
+    "name": "app-bar",
+    "title": "App Bar",
+    "description": "A row of circular actions with short labels, designed for the bottom of a view."
+  },
+  {
+    "name": "button",
+    "title": "Button",
+    "description": "Outlined and accent actions with a subtle press response."
+  },
+  {
+    "name": "checkbox",
+    "title": "Checkbox",
+    "description": "A square selection control for independent choices."
+  },
+  {
+    "name": "dialog",
+    "title": "Dialog",
+    "description": "A modal message box with focus management and keyboard dismissal."
+  },
+  {
+    "name": "input",
+    "title": "Input",
+    "description": "A high-contrast text field with an accent border on focus."
+  },
+  {
+    "name": "list-picker",
+    "title": "List Picker",
+    "description": "Choose a single option from a compact, keyboard-accessible list."
+  },
+  {
+    "name": "live-tile",
+    "title": "Live Tile",
+    "description": "A Start screen tile with a label, count, or custom content."
+  },
+  {
+    "name": "pivot",
+    "title": "Pivot",
+    "description": "Switch between related views by tapping, swiping, or using arrow keys."
+  },
+  {
+    "name": "progress",
+    "title": "Progress",
+    "description": "A thin, determinate indicator for an operation in progress."
+  },
+  {
+    "name": "radio-group",
+    "title": "Radio Group",
+    "description": "A single choice from a set of visible options."
+  },
+  {
+    "name": "slider",
+    "title": "Slider",
+    "description": "A continuous value control with a rectangular thumb and an accent track."
+  },
+  {
+    "name": "switch",
+    "title": "Switch",
+    "description": "A two-state setting with a sliding rectangular handle."
+  }
+]

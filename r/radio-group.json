@@ -4,12 +4,12 @@
   "title": "Radio Group",
   "description": "A single choice from a set of visible options.",
   "dependencies": [
-    "@radix-ui/react-radio-group"
+    "@base-ui/react"
   ],
   "files": [
     {
       "path": "src/components/ui/radio-group.tsx",
-      "content": "\"use client\";\nimport type { ComponentProps } from \"react\";\nimport * as UI from \"@radix-ui/react-radio-group\";\nimport { cn } from \"@/lib/utils\";\nexport function RadioGroup({\n  className,\n  ...props\n}: ComponentProps<typeof UI.Root>) {\n  return <UI.Root className={cn(\"grid gap-3\", className)} {...props} />;\n}\nexport function RadioGroupItem({\n  className,\n  ...props\n}: ComponentProps<typeof UI.Item>) {\n  return (\n    <UI.Item\n      className={cn(\n        \"grid size-6 cursor-pointer place-items-center rounded-full border-[2.5px] border-current disabled:opacity-50 focus-visible:outline-offset-4\",\n        className,\n      )}\n      {...props}\n    >\n      <UI.Indicator className=\"size-3 rounded-full bg-current\" />\n    </UI.Item>\n  );\n}\n",
+      "content": "\"use client\";\nimport type { ComponentProps } from \"react\";\nimport { Radio } from \"@base-ui/react/radio\";\nimport { RadioGroup as Group } from \"@base-ui/react/radio-group\";\nimport { cn } from \"@/lib/utils\";\nexport function RadioGroup({\n  className,\n  ...props\n}: ComponentProps<typeof Group>) {\n  return (\n    <Group\n      className={(state) =>\n        cn(\n          \"grid gap-3\",\n          typeof className === \"function\" ? className(state) : className,\n        )\n      }\n      {...props}\n    />\n  );\n}\nexport function RadioGroupItem({\n  className,\n  ...props\n}: ComponentProps<typeof Radio.Root>) {\n  return (\n    <Radio.Root\n      className={(state) =>\n        cn(\n          \"grid size-6 cursor-pointer place-items-center rounded-full border-[2.5px] border-current data-[disabled]:opacity-50 focus-visible:outline-offset-4\",\n          typeof className === \"function\" ? className(state) : className,\n        )\n      }\n      {...props}\n    >\n      <Radio.Indicator className=\"size-3 rounded-full bg-current\" />\n    </Radio.Root>\n  );\n}\n",
       "type": "registry:ui"
     }
   ],

@@ -4,12 +4,12 @@
   "title": "Switch",
   "description": "A two-state setting with a sliding rectangular handle.",
   "dependencies": [
-    "@radix-ui/react-switch"
+    "@base-ui/react"
   ],
   "files": [
     {
       "path": "src/components/ui/switch.tsx",
-      "content": "\"use client\";\nimport type { ComponentProps } from \"react\";\nimport * as UI from \"@radix-ui/react-switch\";\nimport { cn } from \"@/lib/utils\";\nexport function Switch({\n  className,\n  ...props\n}: ComponentProps<typeof UI.Root>) {\n  return (\n    <UI.Root\n      className={cn(\n        \"group flex h-6 w-14 shrink-0 cursor-pointer items-center border-2 border-current p-[3px] disabled:opacity-40 focus-visible:outline-offset-4\",\n        className,\n      )}\n      {...props}\n    >\n      <span className=\"flex h-full w-full items-center bg-current/20 group-data-[state=checked]:bg-[var(--metro-accent,#1ba1e2)]\">\n        <UI.Thumb className=\"block h-7 w-3 bg-current ring-2 ring-white dark:ring-black motion-safe:transition-transform -translate-x-1.5 data-[state=checked]:translate-x-10\" />\n      </span>\n    </UI.Root>\n  );\n}\n",
+      "content": "\"use client\";\nimport type { ComponentProps } from \"react\";\nimport { Switch as UI } from \"@base-ui/react/switch\";\nimport { cn } from \"@/lib/utils\";\nexport function Switch({\n  className,\n  ...props\n}: ComponentProps<typeof UI.Root>) {\n  return (\n    <UI.Root\n      className={(state) =>\n        cn(\n          \"group flex h-6 w-14 shrink-0 cursor-pointer items-center border-2 border-current p-[3px] data-[disabled]:opacity-40 focus-visible:outline-offset-4\",\n          typeof className === \"function\" ? className(state) : className,\n        )\n      }\n      {...props}\n    >\n      <span className=\"flex h-full w-full items-center bg-current/20 group-data-[checked]:bg-[var(--metro-accent,#1ba1e2)]\">\n        <UI.Thumb className=\"block h-7 w-3 bg-current ring-2 ring-white dark:ring-black motion-safe:transition-transform -translate-x-1.5 data-[checked]:translate-x-10\" />\n      </span>\n    </UI.Root>\n  );\n}\n",
       "type": "registry:ui"
     }
   ],

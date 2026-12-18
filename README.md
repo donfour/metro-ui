@@ -15,6 +15,14 @@ npm run dev
 
 Visit [localhost:3000](http://localhost:3000). Try changing the accent in the top bar, selecting a tile to customize it, or swiping the [Pivot example](http://localhost:3000/#pivot). Search with Ctrl+K or Cmd+K. Component pages include a live example, CLI command, usage and editable implementation. The sample weather, unread counts and calendar event are illustrative.
 
+## Try the mobile website
+
+Visit the [phone demo](http://localhost:3000/phone/) from the same server. Tap a tile, swipe left on Start for the app list, or use the bottom buttons for Back, Start, and Search. In Photos you can pin a different image to the wide tile. The People and Messaging views use swipeable Pivot navigation.
+
+This is a self-contained demo with sample people, calls, messages, events and weather. No calls or messages are sent. Notes, accent and temperature preference use browser local storage. Added events, replies and selected images last for this session. The music player generates its loops with Web Audio.
+
+![Start screen](docs/phone.png)
+
 ## Install into your app
 
 Leave the Metro UI server running. In a separate React project configured with Tailwind v4, use `npx shadcn@latest init` if you don't already have a `components.json` and a `cn` helper. Then choose an installation.
@@ -97,3 +105,5 @@ Use the `dark` class on the HTML element to enable dark mode. The theme uses sys
 An independent implementation informed by Microsoft's [Windows Phone design library](https://learn.microsoft.com/en-us/previous-versions/windows/apps/hh202915%28v=vs.105%29) and the [metroweb design reference](https://wp8.vercel.app/design). No Microsoft font binaries or original PSDs are bundled. Windows and Windows Phone are Microsoft trademarks.
 
 The showcase uses Radix UI primitives, Lucide icons, Roboto Variable via Fontsource and three [Unsplash](https://unsplash.com/license) images — [peaks](https://images.unsplash.com/photo-1506905925346-21bda4d32df4), [lake](https://images.unsplash.com/photo-1470770841072-f978cf4d019e), and [waves](https://images.unsplash.com/photo-1518837695005-2083093ee35b).
+
+The People mosaic uses six Unsplash portraits. Source images are [1](https://images.unsplash.com/photo-1494790108377-be9c29b29330), [2](https://images.unsplash.com/photo-1500648767791-00dcc994a43e), [3](https://images.unsplash.com/photo-1506794778202-cad84cf45f1d), [4](https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d), [5](https://images.unsplash.com/photo-1531123897727-8f129e1688ce), [6](https://images.unsplash.com/photo-1534528741775-53994a69daeb).

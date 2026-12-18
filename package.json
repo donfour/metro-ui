@@ -10,7 +10,7 @@
     "build": "tsc --noEmit && npm run registry:build && vite build",
     "preview": "vite preview",
     "test": "npm run registry:build && node --test tests/*.test.mjs",
-    "test:browser": "node tests/browser.mjs"
+    "test:browser": "node tests/browser.mjs && node tests/phone.mjs"
   },
   "dependencies": {
     "@fontsource-variable/roboto": "^5.3.1",

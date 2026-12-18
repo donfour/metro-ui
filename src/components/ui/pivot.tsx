@@ -29,7 +29,7 @@ export function Pivot({
         start.current =
           e.touches.length === 1 &&
           !(e.target as HTMLElement).closest(
-            "input,button,[role=slider],[role=tablist]",
+            "input,textarea,select,[role=slider],[role=tablist]",
           )
             ? [t.clientX, t.clientY]
             : null;

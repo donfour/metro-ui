@@ -1,0 +1,461 @@
+@import "tailwindcss" source("../");
+@custom-variant dark (&:where(.dark,.dark *));
+@font-face {
+  font-family: Metro;
+  src: url("@fontsource-variable/roboto/files/roboto-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+body {
+  background: #000;
+  color: #fff;
+  font-family: "Segoe UI", Metro, Arial, sans-serif;
+  margin: 0;
+  overscroll-behavior: none;
+}
+#root {
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+}
+button {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: -3px;
+}
+button:active {
+  opacity: 0.82;
+}
+.device {
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-flow: column;
+  width: min(100vw, 520px);
+  height: 100dvh;
+  background: black;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media (min-width: 600px) {
+  body {
+    background: radial-gradient(ellipse at 50% 38%, #292b30, #131416 80%);
+  }
+  .device {
+    width: min(420px, 43dvh);
+    height: min(913px, 93dvh);
+    border-radius: 20px;
+    box-shadow:
+      0 0 0 2px #303136,
+      0 0 0 4px #0b0b0c,
+      0 0 0 5px #505057,
+      0 24px 60px #0009;
+    padding: 5px 6px;
+  }
+}
+.tray,
+.hardware {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.tray {
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-size: 3.9cqw;
+  gap: 1.4cqw;
+  padding: 0 3.4cqw;
+  height: 9.3cqw;
+}
+.tray svg {
+  width: 4.5cqw;
+  height: auto;
+  stroke-width: 2.6;
+}
+.tray svg:nth-child(3) {
+  width: 6cqw;
+  stroke-width: 1.9;
+  margin-left: auto;
+}
+.screen {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
+  perspective: 1050px;
+}
+.hardware {
+  height: 13.5cqw;
+  justify-content: space-evenly;
+  background: #000;
+}
+.hardware button {
+  width: 27%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.hardware svg,
+.hardware span {
+  width: 6.5cqw;
+  height: 6.5cqw;
+}
+.hardware button:first-child svg {
+  width: 7cqw;
+  height: 7cqw;
+}
+.hardware span {
+  background: white;
+  mask: url(/logo.svg) center/contain no-repeat;
+}
+.hardware button:active {
+  background: #222;
+}
+.wp-start {
+  padding: 1cqw 3.25cqw;
+  touch-action: pan-y;
+}
+.tiles,
+.mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.8cqw;
+}
+.wp-tile {
+  font-size: 4cqw;
+  line-height: 1;
+  position: relative;
+}
+.wp-tile.wide {
+  aspect-ratio: 2.039;
+}
+.wp-tile .caption {
+  position: absolute;
+  bottom: 2.2cqw;
+  left: 2.3cqw;
+  font-weight: 450;
+}
+.symbol {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  margin-bottom: 2cqw;
+}
+.symbol svg {
+  width: 17.3cqw;
+  height: auto;
+}
+.Phone .symbol svg {
+  width: 15.5cqw;
+}
+.symbol b {
+  font-size: 12.5cqw;
+  font-weight: 320;
+}
+.small .symbol {
+  margin-bottom: 0;
+  gap: 1cqw;
+}
+.small .symbol svg,
+.small .symbol b {
+  width: 11cqw;
+  font-size: 7cqw;
+}
+.small .symbol b {
+  width: auto;
+  font-weight: 400;
+}
+.Mail .symbol svg {
+  width: 10cqw;
+}
+.day {
+  font-weight: 340;
+  font-size: 11cqw;
+  letter-spacing: -0.04em;
+}
+.day span {
+  display: block;
+  font-size: 3.65cqw;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+.mosaic {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+}
+.mosaic > span {
+  display: grid;
+  place-items: center;
+}
+.mosaic svg {
+  width: 67%;
+}
+.mosaic span:last-child {
+  background: #ff7624;
+}
+.Photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+.Photos:after {
+  position: absolute;
+  content: "";
+  inset: 60% 0 0;
+  background: linear-gradient(transparent, #0009);
+  z-index: 0;
+}
+.Photos .caption {
+  z-index: 1;
+}
+.conditions {
+  position: absolute;
+  inset: 3cqw 2.5cqw;
+  text-align: left;
+  font-size: 4.7cqw;
+}
+.conditions div {
+  display: flex;
+  align-items: center;
+  gap: 1.4cqw;
+  font-size: 13.5cqw;
+  font-weight: 270;
+  letter-spacing: -0.055em;
+  margin-top: 3.75cqw;
+}
+.conditions svg {
+  width: 16cqw;
+  height: auto;
+  stroke-width: 1.6;
+}
+.all-apps {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  margin: 13cqw 0 6cqw auto;
+  font-weight: 320;
+  font-size: 6cqw;
+}
+.all-apps svg {
+  width: 9cqw;
+  height: 9cqw;
+  border: 2px solid;
+  border-radius: 50%;
+  padding: 1cqw;
+}
+.app {
+  padding: 4cqw 5cqw 12cqw;
+  min-height: 100%;
+  font-size: 4.8cqw;
+  line-height: 1.3;
+}
+.app h1,
+.app [role="tab"] {
+  font-size: 14cqw;
+  letter-spacing: -0.045em;
+  line-height: 1.25;
+  font-weight: 285;
+}
+.app h1 {
+  margin-bottom: 5cqw;
+}
+.app h2 {
+  font-size: 9cqw;
+  font-weight: 320;
+  letter-spacing: -0.035em;
+  margin: 5cqw 0 2cqw;
+}
+.app .kicker {
+  text-transform: uppercase;
+  font-size: 4cqw;
+  font-weight: 600;
+}
+.app [role="tablist"] {
+  margin-right: -5cqw;
+}
+.app [role="tabpanel"] {
+  min-height: 52vh;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  width: 100%;
+  margin: 4cqw 0;
+  font-size: 6.7cqw;
+  font-weight: 345;
+  text-align: left;
+}
+.row > img,
+.row i {
+  display: grid;
+  place-items: center;
+  width: 14cqw;
+  height: 14cqw;
+  flex: none;
+}
+.row i {
+  background: var(--metro-accent);
+}
+.row i svg {
+  width: 61%;
+  height: auto;
+}
+.row span {
+  overflow: hidden;
+}
+.row small {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  color: #bbb;
+  font-size: 4.3cqw;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5cqw;
+}
+.gallery img,
+.cover {
+  aspect-ratio: 1;
+  width: 100%;
+  object-fit: cover;
+}
+.viewer {
+  width: 100%;
+  height: 58dvh;
+  object-fit: contain;
+}
+.big {
+  font-size: 16cqw;
+  font-weight: 260;
+  letter-spacing: -0.055em;
+  margin: 4cqw 0;
+}
+.timer,
+.calc-out {
+  font-variant-numeric: tabular-nums;
+  font-weight: 300;
+  font-size: 14cqw;
+  margin-bottom: 6cqw;
+}
+.calc-out {
+  text-align: right;
+  overflow-wrap: anywhere;
+  font-size: 10cqw;
+}
+.calc-out small {
+  float: left;
+  color: var(--metro-accent);
+}
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5cqw;
+}
+.keypad button {
+  background: #222;
+  aspect-ratio: 1.3;
+  font-size: 8cqw;
+  font-weight: 300;
+}
+.keypad button:last-child {
+  background: var(--metro-accent);
+  grid-column: span 2;
+  aspect-ratio: auto;
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1.5cqw;
+  margin: 6cqw 0;
+}
+.swatches button {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.bubble {
+  padding: 3cqw;
+  background: #333;
+  width: fit-content;
+  max-width: 85%;
+  margin-bottom: 4cqw;
+  overflow-wrap: anywhere;
+}
+.bubble.mine {
+  background: var(--metro-accent);
+  margin-left: auto;
+}
+.compose {
+  display: flex;
+  gap: 2cqw;
+  margin-top: 6cqw;
+}
+.compose button {
+  flex: none;
+}
+.event {
+  margin-top: 5cqw;
+  border-left: 1.5cqw solid var(--metro-accent);
+  padding: 3cqw;
+  background: #191919;
+}
+.paper {
+  width: 100%;
+  height: 54dvh;
+  background: #ffefa2;
+  color: #131313;
+  resize: none;
+  padding: 4cqw;
+  font-size: 5.5cqw;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .app {
+    animation: turn 0.27s ease-out;
+    transform-origin: 0 50%;
+  }
+  .tiles > *,
+  .row {
+    animation: arrive 0.28s ease-out backwards;
+    transform-origin: 0 50%;
+  }
+  .tiles > *:nth-child(n + 3),
+  .row:nth-child(n + 3) {
+    animation-delay: 0.04s;
+  }
+  .tiles > *:nth-child(n + 5),
+  .row:nth-child(n + 5) {
+    animation-delay: 0.08s;
+  }
+  .app [role="tabpanel"] {
+    animation: glide 0.21s ease-out;
+  }
+  @keyframes turn {
+    from {
+      transform: rotateY(30deg);
+      opacity: 0.2;
+    }
+  }
+  @keyframes arrive {
+    from {
+      transform: perspective(800px) rotateY(-28deg);
+      opacity: 0.25;
+    }
+  }
+  @keyframes glide {
+    from {
+      transform: translateX(7%);
+      opacity: 0.35;
+    }
+  }
+}

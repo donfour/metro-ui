@@ -1,0 +1,112 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
+});
+try {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+  });
+  page.setDefaultTimeout(3500);
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
+  const route = (name) => page.waitForURL("**/#" + name);
+  await page.goto(
+    new URL("/phone/", process.env.TEST_URL || "http://127.0.0.1:3000/").href,
+  );
+  const cdp = await page.context().newCDPSession(page);
+  async function swipe(y) {
+    await page.waitForTimeout(450);
+    for (const [type, x] of [
+      ["touchStart", 300],
+      ["touchMove", 200],
+      ["touchMove", 80],
+      ["touchEnd", 0],
+    ]) {
+      await cdp.send("Input.dispatchTouchEvent", {
+        timestamp: Date.now() / 1000,
+        type,
+        touchPoints: x ? [{ x, y }] : [],
+      });
+      await page.waitForTimeout(90);
+    }
+  }
+  await swipe(250);
+  await route("Apps");
+  await page.waitForTimeout(450);
+  await tap("People");
+  await route("People");
+  await swipe(190);
+  await page.getByRole("tab", { name: "recent", selected: true }).waitFor();
+  await tap("Start");
+  await tap("Settings");
+  await tap("Magenta");
+  await tap("show Start");
+  await page.waitForTimeout(500);
+  assert.equal(
+    await page
+      .locator(".wp-tile.Phone")
+      .evaluate((el) => getComputedStyle(el).backgroundColor),
+    "rgb(216, 0, 115)",
+  );
+  await tap("Photos");
+  await tap("Photo 2");
+  await tap("pin to Start");
+  assert.equal(
+    await page.locator(".wp-tile.Photos img").getAttribute("src"),
+    "/lake.jpg",
+  );
+  await tap("Messaging");
+  await page.locator(".row").first().tap();
+  await page.getByPlaceholder("type a message").fill("See you there");
+  await tap("Send locally");
+  await page.getByText("See you there").waitFor();
+  await tap("Back");
+  await route("Messaging");
+  await tap("Start");
+  await tap("Calculator");
+  for (const key of ["2", "+", "4", "="]) await tap(key);
+  assert.equal(await page.locator(".calc-out").textContent(), "6");
+  await tap("Start");
+  await tap("Music");
+  await tap("play");
+  await tap("next");
+  await tap("pause");
+  await tap("Start");
+  await page.setViewportSize({ width: 320, height: 568 });
+  for (const name of [
+    "Phone",
+    "Mail",
+    "Camera",
+    "Calendar",
+    "Weather",
+    "Clock",
+    "Notes",
+    "Settings",
+    "Photos",
+    "People",
+    "Messaging",
+    "Calculator",
+    "Music",
+  ]) {
+    await tap(name);
+    await route(name);
+    await page.locator(".app").waitFor();
+    assert.ok(
+      await page.evaluate(
+        () => document.querySelector(".screen").scrollWidth <= innerWidth + 1,
+      ),
+      name + " overflows",
+    );
+    await tap("Start");
+  }
+  assert.deepEqual(errors, []);
+  console.log(
+    "Mobile app tiles, Start swipe, Pivot, theme, photo, messages, calculator and music passed",
+  );
+} finally {
+  await browser.close();
+}

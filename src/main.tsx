@@ -497,6 +497,9 @@ function App() {
             {page.name === "overview" ? (
               <>
                 <Start />
+                <a className="link mt-5 w-fit" href="/phone/">
+                  Try the phone demo <ArrowRight size={18} />
+                </a>
                 <div className="section-title">
                   <h2>components</h2>
                   <a className="link" href="#components">

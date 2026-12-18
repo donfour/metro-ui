@@ -128,6 +128,19 @@
       "type": "registry:ui"
     },
     {
+      "name": "metro-transition",
+      "title": "Metro Transition",
+      "description": "Tap a tile to see it leave last. Choose back to watch the Start screen return.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/metro-transition.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
       "name": "pivot",
       "title": "Pivot",
       "description": "Switch between related views by tapping, swiping, or using arrow keys.",
@@ -243,6 +256,10 @@
         },
         {
           "path": "src/components/ui/live-tile.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/metro-transition.tsx",
           "type": "registry:ui"
         },
         {

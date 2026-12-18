@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "progress-ring",
+  "title": "Progress Ring",
+  "description": "An indeterminate progress indicator for loading content.",
+  "dependencies": [],
+  "files": [
+    {
+      "path": "src/components/ui/progress-ring.tsx",
+      "content": "\"use client\";\nimport { useEffect, useRef } from \"react\";\nexport function ProgressRing({ label = \"Loading\" }: { label?: string }) {\n  const ref = useRef<HTMLSpanElement>(null);\n  useEffect(() => {\n    const media = matchMedia(\"(prefers-reduced-motion: reduce)\");\n    const dots = Array.from(ref.current!.children);\n    const animations = dots.map((dot, i) =>\n      dot.animate(\n        [{ rotate: \"0deg\" }, { rotate: \"360deg\" }, { rotate: \"720deg\" }],\n        {\n          duration: 3000,\n          delay: -i * 167,\n          iterations: Infinity,\n          easing: \"ease-in-out\",\n        },\n      ),\n    );\n    function update() {\n      animations.forEach((a) => (media.matches ? a.pause() : a.play()));\n    }\n    update();\n    media.addEventListener(\"change\", update);\n    return () => {\n      media.removeEventListener(\"change\", update);\n      animations.forEach((a) => a.cancel());\n    };\n  }, []);\n  return (\n    <span\n      ref={ref}\n      role=\"status\"\n      aria-label={label}\n      className=\"relative block size-12 text-[var(--metro-accent,#1ba1e2)]\"\n    >\n      {[0, 1, 2, 3, 4].map((i) => (\n        <span\n          className=\"absolute inset-1\"\n          style={{ transform: \"rotate(\" + -22 * i + \"deg)\" }}\n          key={i}\n        >\n          <span className=\"block mx-auto size-1.5 bg-current rounded-full\" />\n        </span>\n      ))}\n    </span>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

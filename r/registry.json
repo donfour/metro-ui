@@ -25,6 +25,19 @@
       "type": "registry:theme"
     },
     {
+      "name": "action-center",
+      "title": "Action Center",
+      "description": "Group notifications and dismiss them with a right swipe or Delete.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/action-center.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
       "name": "app-bar",
       "title": "App Bar",
       "description": "A row of circular actions with short labels, designed for the bottom of a view.",
@@ -32,6 +45,21 @@
       "files": [
         {
           "path": "src/components/ui/app-bar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "app-switcher",
+      "title": "App Switcher",
+      "description": "Swipe between recent applications and resume one or close it.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/app-switcher.tsx",
           "type": "registry:ui"
         }
       ],
@@ -70,6 +98,34 @@
       "type": "registry:ui"
     },
     {
+      "name": "context-menu",
+      "title": "Context Menu",
+      "description": "A menu of actions for the selected item.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/context-menu.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "date-time-picker",
+      "title": "Date & Time Picker",
+      "description": "Choose a date or time with a full screen of scrolling columns.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/date-time-picker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
       "name": "dialog",
       "title": "Dialog",
       "description": "A modal message box with focus management and keyboard dismissal.",
@@ -93,6 +149,19 @@
       "files": [
         {
           "path": "src/components/ui/input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "jump-list",
+      "title": "Jump List",
+      "description": "Jump directly to a letter in an alphabetical list.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/jump-list.tsx",
           "type": "registry:ui"
         }
       ],
@@ -128,6 +197,35 @@
       "type": "registry:ui"
     },
     {
+      "name": "live-tile-grid",
+      "title": "Live Tile Grid",
+      "description": "Hold to edit tiles. Use Space to pick up or drop and arrow keys to move.",
+      "dependencies": [
+        "@ui-sdk/core",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/live-tile-grid.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "lock-screen",
+      "title": "Lock Screen",
+      "description": "Drag upward or press Enter to unlock this preview.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/lock-screen.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
       "name": "metro-transition",
       "title": "Metro Transition",
       "description": "Tap a tile to see it leave last. Choose back to watch the Start screen return.",
@@ -135,6 +233,32 @@
       "files": [
         {
           "path": "src/components/ui/metro-transition.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "panorama",
+      "title": "Panorama",
+      "description": "A horizontally scrolling hub with a shared title and parallax backdrop.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/panorama.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "photo-viewer",
+      "title": "Photo Viewer",
+      "description": "Swipe to step through photos, double tap or pinch to zoom.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/photo-viewer.tsx",
           "type": "registry:ui"
         }
       ],
@@ -163,6 +287,19 @@
       "files": [
         {
           "path": "src/components/ui/progress.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "progress-ring",
+      "title": "Progress Ring",
+      "description": "An indeterminate progress indicator for loading content.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/progress-ring.tsx",
           "type": "registry:ui"
         }
       ],
@@ -214,17 +351,67 @@
       "type": "registry:ui"
     },
     {
-      "name": "metro",
-      "title": "Metro UI",
-      "description": "All Metro controls and the Metro theme",
+      "name": "system-tray",
+      "title": "System Tray",
+      "description": "Status indicators and a pull-down gesture for Action Center.",
       "dependencies": [
-        "@base-ui/react",
-        "class-variance-authority",
         "lucide-react"
       ],
       "files": [
         {
+          "path": "src/components/ui/system-tray.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "tile-flip",
+      "title": "Tile Flip",
+      "description": "Cycle photos, flip faces or animate a People tile cell.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/tile-flip.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "toast",
+      "title": "Toast",
+      "description": "An accent notification with a title and brief detail.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/toast.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "metro",
+      "title": "Metro UI",
+      "description": "All Metro controls and the Metro theme",
+      "dependencies": [
+        "lucide-react",
+        "@base-ui/react",
+        "class-variance-authority",
+        "@ui-sdk/core"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/action-center.tsx",
+          "type": "registry:ui"
+        },
+        {
           "path": "src/components/ui/app-bar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/app-switcher.tsx",
           "type": "registry:ui"
         },
         {
@@ -236,11 +423,23 @@
           "type": "registry:ui"
         },
         {
+          "path": "src/components/ui/context-menu.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/date-time-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
           "path": "src/components/ui/dialog.tsx",
           "type": "registry:ui"
         },
         {
           "path": "src/components/ui/input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/jump-list.tsx",
           "type": "registry:ui"
         },
         {
@@ -252,7 +451,23 @@
           "type": "registry:ui"
         },
         {
+          "path": "src/components/ui/live-tile-grid.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/lock-screen.tsx",
+          "type": "registry:ui"
+        },
+        {
           "path": "src/components/ui/metro-transition.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/panorama.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/photo-viewer.tsx",
           "type": "registry:ui"
         },
         {
@@ -261,6 +476,10 @@
         },
         {
           "path": "src/components/ui/progress.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/progress-ring.tsx",
           "type": "registry:ui"
         },
         {
@@ -273,6 +492,18 @@
         },
         {
           "path": "src/components/ui/switch.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/system-tray.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/tile-flip.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/toast.tsx",
           "type": "registry:ui"
         }
       ],

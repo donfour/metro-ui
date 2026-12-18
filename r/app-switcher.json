@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "app-switcher",
+  "title": "App Switcher",
+  "description": "Swipe between recent applications and resume one or close it.",
+  "dependencies": [
+    "lucide-react"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/app-switcher.tsx",
+      "content": "\"use client\";\nimport { useRef, type ReactNode } from \"react\";\nimport { X } from \"lucide-react\";\nexport function AppSwitcher({\n  apps,\n  resume,\n  close,\n}: {\n  apps: { name: string; preview: ReactNode }[];\n  resume: (id: string) => void;\n  close: (id: string) => void;\n}) {\n  const y = useRef(0);\n  return (\n    <div\n      role=\"dialog\"\n      aria-label=\"Open apps\"\n      className=\"bg-[var(--metro-accent,#1ba1e2)] text-white flex h-full items-center gap-[5%] px-[13%] overflow-x-auto snap-x snap-mandatory [scrollbar-width:none]\"\n    >\n      {apps.map((app) => (\n        <div\n          key={app.name}\n          className=\"snap-center relative shrink-0 w-full h-[74%]\"\n        >\n          <div\n            role=\"button\"\n            aria-label={\"Resume \" + app.name}\n            tabIndex={0}\n            className=\"relative overflow-hidden size-full bg-black touch-pan-x cursor-pointer\"\n            onPointerDown={(e) => {\n              y.current = e.clientY;\n              e.currentTarget.setPointerCapture(e.pointerId);\n            }}\n            onPointerMove={(e) => {\n              if (\n                e.currentTarget.hasPointerCapture(e.pointerId) &&\n                app.name !== \"Start\"\n              )\n                e.currentTarget.style.translate =\n                  \"0 \" + Math.max(0, e.clientY - y.current) + \"px\";\n            }}\n            onPointerCancel={(e) => (e.currentTarget.style.translate = \"\")}\n            onPointerUp={(e) => {\n              e.currentTarget.style.translate = \"\";\n              if (e.clientY - y.current > 80 && app.name !== \"Start\")\n                close(app.name);\n            }}\n            onClick={() => resume(app.name)}\n            onKeyDown={(e) => {\n              if (e.key === \"Enter\") resume(app.name);\n            }}\n          >\n            <div inert className=\"absolute inset-0 pointer-events-none\">\n              {app.preview}\n            </div>\n          </div>\n          {app.name !== \"Start\" && (\n            <button\n              aria-label={\"Close \" + app.name}\n              className=\"absolute top-3 right-3 border-2 rounded-full p-1 bg-black/70\"\n              onClick={() => close(app.name)}\n            >\n              <X />\n            </button>\n          )}\n          <span className=\"text-[5cqw]\">{app.name}</span>\n        </div>\n      ))}\n    </div>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

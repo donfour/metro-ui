@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "photo-viewer",
+  "title": "Photo Viewer",
+  "description": "Swipe to step through photos, double tap or pinch to zoom.",
+  "dependencies": [],
+  "files": [
+    {
+      "path": "src/components/ui/photo-viewer.tsx",
+      "content": "\"use client\";\nimport { useRef, useState } from \"react\";\nexport function PhotoViewer({\n  src,\n  alt,\n  onStep,\n}: {\n  src: string;\n  alt: string;\n  onStep: (delta: number) => void;\n}) {\n  const origin = useRef({ x: 0, y: 0, d: 0, z: 1 }),\n    [scale, zoom] = useState(1),\n    [offset, move] = useState({ x: 0, y: 0 });\n  const distance = (touches: React.TouchList) =>\n    touches.length < 2\n      ? 0\n      : Math.hypot(\n          touches[0].clientX - touches[1].clientX,\n          touches[0].clientY - touches[1].clientY,\n        );\n  function clear() {\n    zoom(1);\n    move({ x: 0, y: 0 });\n  }\n  return (\n    <div\n      className=\"overflow-hidden touch-none select-none h-[58dvh] w-full\"\n      tabIndex={0}\n      onDoubleClick={() => (scale > 1 ? clear() : zoom(2))}\n      onKeyDown={(e) => {\n        if (e.key === \"ArrowLeft\" || e.key === \"ArrowRight\") {\n          clear();\n          onStep(e.key === \"ArrowRight\" ? 1 : -1);\n        }\n        if (e.key === \"Escape\") clear();\n      }}\n      onTouchStart={(e) =>\n        (origin.current = {\n          x: e.touches[0].clientX - offset.x,\n          y: e.touches[0].clientY - offset.y,\n          d: distance(e.touches),\n          z: scale,\n        })\n      }\n      onTouchMove={(e) => {\n        const { x, y, d, z } = origin.current;\n        if (e.touches.length === 2 && d)\n          zoom(Math.max(1, Math.min(5, (z * distance(e.touches)) / d)));\n        else if (!d) {\n          const clamp = (n: number, size: number) =>\n            Math.max(\n              (-size * (scale - 1)) / 2,\n              Math.min((size * (scale - 1)) / 2, n),\n            );\n          move({\n            x:\n              scale > 1\n                ? clamp(e.touches[0].clientX - x, e.currentTarget.clientWidth)\n                : e.touches[0].clientX - x,\n            y: clamp(e.touches[0].clientY - y, e.currentTarget.clientHeight),\n          });\n        }\n      }}\n      onTouchEnd={(e) => {\n        if (e.touches.length) return;\n        if (scale === 1) {\n          if (!origin.current.d && Math.abs(offset.x) > 80)\n            onStep(-Math.sign(offset.x));\n          clear();\n        }\n      }}\n      onTouchCancel={clear}\n    >\n      <img\n        draggable={false}\n        className=\"size-full object-contain\"\n        src={src}\n        alt={alt}\n        style={{ translate: offset.x + \"px \" + offset.y + \"px\", scale }}\n      />\n    </div>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

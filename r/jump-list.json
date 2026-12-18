@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "jump-list",
+  "title": "Jump List",
+  "description": "Jump directly to a letter in an alphabetical list.",
+  "dependencies": [],
+  "files": [
+    {
+      "path": "src/components/ui/jump-list.tsx",
+      "content": "\"use client\";\nexport function JumpList({\n  letters,\n  onJump,\n}: {\n  letters: string[];\n  onJump: (letter: string) => void;\n}) {\n  return (\n    <div className=\"grid grid-cols-4 gap-[2.5cqw] p-[5%] bg-white dark:bg-black\">\n      {Array.from(\"#abcdefghijklmnopqrstuvwxyz\").map((c) => (\n        <button\n          key={c}\n          disabled={!letters.includes(c)}\n          onClick={() => onJump(c)}\n          className=\"aspect-square flex items-end px-[2cqw] text-[10cqw] leading-tight bg-[var(--metro-accent,#1ba1e2)] text-white disabled:bg-neutral-500 disabled:opacity-40\"\n        >\n          {c}\n        </button>\n      ))}\n    </div>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

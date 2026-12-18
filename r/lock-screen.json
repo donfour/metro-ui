@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "lock-screen",
+  "title": "Lock Screen",
+  "description": "Drag upward or press Enter to unlock this preview.",
+  "dependencies": [],
+  "files": [
+    {
+      "path": "src/components/ui/lock-screen.tsx",
+      "content": "\"use client\";\nimport { useRef, type ReactNode } from \"react\";\nexport function LockScreen({\n  background,\n  now,\n  onUnlock,\n  children,\n  autoFocus = false,\n}: {\n  background: string;\n  now: Date;\n  onUnlock: () => void;\n  children?: ReactNode;\n  autoFocus?: boolean;\n}) {\n  const origin = useRef(0);\n  return (\n    <button\n      autoFocus={autoFocus}\n      type=\"button\"\n      aria-label=\"Unlock\"\n      className=\"absolute inset-0 size-full z-40 text-white text-left bg-black bg-center bg-cover touch-none flex flex-col justify-end px-[6%] pb-[16%] select-none\"\n      style={{\n        backgroundImage:\n          'linear-gradient(transparent 20%,#000a),url(\"' + background + '\")',\n      }}\n      onPointerDown={(e) => {\n        origin.current = e.clientY;\n        e.currentTarget.setPointerCapture(e.pointerId);\n      }}\n      onPointerMove={(e) => {\n        if (\n          e.currentTarget.hasPointerCapture(e.pointerId) &&\n          !matchMedia(\"(prefers-reduced-motion: reduce)\").matches\n        )\n          e.currentTarget.style.translate =\n            \"0 \" + Math.min(0, e.clientY - origin.current) + \"px\";\n      }}\n      onPointerCancel={(e) => (e.currentTarget.style.translate = \"\")}\n      onPointerUp={(e) => {\n        const el = e.currentTarget,\n          open = origin.current - e.clientY > el.clientHeight * 0.18;\n        const from = el.style.translate || \"0 0\";\n        el.style.translate = \"\";\n        if (matchMedia(\"(prefers-reduced-motion: reduce)\").matches) {\n          if (open) onUnlock();\n          return;\n        }\n        el.animate(\n          [{ translate: from }, { translate: open ? \"0 -100%\" : \"0 0\" }],\n          { duration: 300, easing: \"ease-out\", fill: \"forwards\" },\n        ).onfinish = () => {\n          if (open) onUnlock();\n        };\n      }}\n      onClick={(e) => {\n        if (e.detail === 0) onUnlock();\n      }}\n    >\n      <span className=\"text-[23cqw] font-extralight tracking-tighter leading-none\">\n        {now.toLocaleTimeString(\"en-GB\", {\n          hour: \"2-digit\",\n          minute: \"2-digit\",\n        })}\n      </span>\n      <span className=\"text-[9cqw] font-light leading-tight\">\n        {now.toLocaleDateString(\"en-US\", { weekday: \"long\" })}\n        <br />\n        {now.toLocaleDateString(\"en-US\", { month: \"long\", day: \"numeric\" })}\n      </span>\n      {children}\n    </button>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

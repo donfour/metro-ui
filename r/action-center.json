@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "action-center",
+  "title": "Action Center",
+  "description": "Group notifications and dismiss them with a right swipe or Delete.",
+  "dependencies": [],
+  "files": [
+    {
+      "path": "src/components/ui/action-center.tsx",
+      "content": "\"use client\";\nimport { useRef, type ReactNode } from \"react\";\nexport type Notice = {\n  id: string;\n  title: string;\n  detail: string;\n  open: () => void;\n};\nexport function ActionCenter({\n  notices,\n  dismiss,\n  children,\n  onSettings,\n  onClose,\n}: {\n  notices: Notice[];\n  dismiss: (id?: string) => void;\n  children?: ReactNode;\n  onSettings: () => void;\n  onClose: () => void;\n}) {\n  const start = useRef(0);\n  return (\n    <div\n      role=\"dialog\"\n      aria-label=\"Action center\"\n      className=\"flex flex-col h-full px-[5%] pt-[6%] bg-neutral-200 dark:bg-[#1f1f1f]\"\n    >\n      <div className=\"grid grid-cols-4 gap-[2.5cqw] text-[3.3cqw]\">\n        {children}\n      </div>\n      <div className=\"flex justify-between text-[4cqw] uppercase font-semibold my-5\">\n        <button onClick={() => dismiss()}>CLEAR ALL</button>\n        <button onClick={onSettings}>ALL SETTINGS</button>\n      </div>\n      <div className=\"flex-1 overflow-auto\">\n        {notices.map((n) => (\n          <button\n            key={n.id}\n            className=\"block text-left w-full py-4 touch-pan-y border-t border-neutral-500\"\n            onClick={n.open}\n            onPointerDown={(e) => {\n              start.current = e.clientX;\n              e.currentTarget.setPointerCapture(e.pointerId);\n            }}\n            onPointerMove={(e) => {\n              if (e.currentTarget.hasPointerCapture(e.pointerId))\n                e.currentTarget.style.translate =\n                  Math.max(0, e.clientX - start.current) + \"px\";\n            }}\n            onPointerCancel={(e) => (e.currentTarget.style.translate = \"\")}\n            onPointerUp={(e) => {\n              e.currentTarget.style.translate = \"\";\n              if (e.clientX - start.current > 80) dismiss(n.id);\n            }}\n            onKeyDown={(e) => {\n              if (e.key === \"Delete\") dismiss(n.id);\n            }}\n          >\n            <strong className=\"block uppercase text-[4cqw]\">{n.title}</strong>\n            <span className=\"text-[5cqw]\">{n.detail}</span>\n          </button>\n        ))}\n        {!notices.length && <p>No new notifications</p>}\n      </div>\n      <button\n        className=\"h-12 grid place-items-center touch-none\"\n        aria-label=\"Close notifications\"\n        onClick={onClose}\n        onPointerDown={(e) => {\n          start.current = e.clientY;\n          e.currentTarget.setPointerCapture(e.pointerId);\n        }}\n        onPointerUp={(e) => {\n          if (start.current - e.clientY > 48) onClose();\n        }}\n      >\n        <span className=\"w-12 border-b-4\" />\n      </button>\n    </div>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toast",
+  "title": "Toast",
+  "description": "An accent notification with a title and brief detail.",
+  "dependencies": [],
+  "files": [
+    {
+      "path": "src/components/ui/toast.tsx",
+      "content": "\"use client\";\nexport function Toast({\n  title,\n  message,\n  onClick,\n}: {\n  title: string;\n  message: string;\n  onClick?: () => void;\n}) {\n  return (\n    <button\n      role=\"status\"\n      className=\"block text-left w-full py-3 px-[5%] text-white bg-[var(--metro-accent,#1ba1e2)]\"\n      onClick={onClick}\n    >\n      <strong className=\"block truncate\">{title}</strong>\n      <span className=\"block truncate\">{message}</span>\n    </button>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

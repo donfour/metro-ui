@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "context-menu",
+  "title": "Context Menu",
+  "description": "A menu of actions for the selected item.",
+  "dependencies": [],
+  "files": [
+    {
+      "path": "src/components/ui/context-menu.tsx",
+      "content": "\"use client\";\nimport { useLayoutEffect, useRef } from \"react\";\n\nexport function ContextMenu({\n  items,\n  onClose,\n}: {\n  items: { label: string; choose: () => void }[];\n  onClose: () => void;\n}) {\n  const root = useRef<HTMLDivElement>(null);\n  useLayoutEffect(() => {\n    const el = root.current!;\n    el.querySelector(\"button\")?.focus();\n    if (!matchMedia(\"(prefers-reduced-motion: reduce)\").matches)\n      el.animate(\n        [\n          { scale: \"0 .05\" },\n          { scale: \"1 .05\", offset: 0.76 },\n          { scale: \"1 1\" },\n        ],\n        { duration: 500, easing: \"ease-out\" },\n      );\n  }, []);\n  return (\n    <div\n      ref={root}\n      role=\"menu\"\n      className=\"origin-top-left w-full bg-black text-white dark:bg-white dark:text-black py-4 text-2xl\"\n      onKeyDown={(e) => {\n        if (e.key === \"Escape\") {\n          e.preventDefault();\n          onClose();\n        }\n        if (e.key === \"ArrowDown\" || e.key === \"ArrowUp\") {\n          e.preventDefault();\n          const buttons = Array.from(root.current!.querySelectorAll(\"button\"));\n          const i = buttons.indexOf(\n            document.activeElement as HTMLButtonElement,\n          );\n          buttons[\n            (i + (e.key === \"ArrowDown\" ? 1 : -1) + buttons.length) %\n              buttons.length\n          ].focus();\n        }\n      }}\n    >\n      {items.map(({ label, choose }) => (\n        <button\n          className=\"block w-full text-left px-[5%] py-2 focus-visible:-outline-offset-2 active:text-[var(--metro-accent)]\"\n          key={label}\n          role=\"menuitem\"\n          onClick={() => {\n            onClose();\n            choose();\n          }}\n        >\n          {label}\n        </button>\n      ))}\n    </div>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

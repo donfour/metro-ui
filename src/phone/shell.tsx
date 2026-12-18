@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Camera, Sun, Volume2, Lock } from "lucide-react";
+import { Button } from "../components/ui/button";
 import { ContextMenu } from "../components/ui/context-menu";
 import { ActionCenter, type Notice } from "../components/ui/action-center";
 import { AppSwitcher } from "../components/ui/app-switcher";
@@ -17,7 +18,7 @@ export type Task = {
   pivot?: string;
 };
 export type Layer =
-  "center" | "tasks" | "volume" | "lock" | "letters" | "menu" | "";
+  "center" | "tasks" | "volume" | "lock" | "letters" | "menu" | "reset" | "";
 export function Snapshot({ task }: { task: Task }) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -48,6 +49,7 @@ export function SystemPanel({
   tasks,
   resume,
   quit,
+  resetDemo,
   notices,
   dismiss,
   light,
@@ -64,6 +66,7 @@ export function SystemPanel({
   tasks: Task[];
   resume: (name: string) => void;
   quit: (name: string) => void;
+  resetDemo: () => void;
   notices: Notice[];
   dismiss: (id?: string) => void;
   light: boolean;
@@ -80,7 +83,9 @@ export function SystemPanel({
   useEffect(() => {
     if (!layer || layer === "lock") return;
     const el = ref.current!;
-    if (layer !== "menu") el.focus();
+    if (layer === "reset")
+      el.querySelector<HTMLElement>("[data-cancel]")?.focus();
+    else if (layer !== "menu") el.focus();
     if (
       layer !== "menu" &&
       !matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -88,9 +93,14 @@ export function SystemPanel({
       el.firstElementChild?.animate(
         layer === "tasks"
           ? [{ scale: 1.3 }, { scale: 1 }]
-          : layer === "center" || layer === "volume"
-            ? [{ translate: "0 -100%" }, { translate: "0 0" }]
-            : [{ opacity: 0 }, { opacity: 1 }],
+          : layer === "reset"
+            ? [
+                { transform: "perspective(800px) rotateX(-90deg)" },
+                { transform: "none" },
+              ]
+            : layer === "center" || layer === "volume"
+              ? [{ translate: "0 -100%" }, { translate: "0 0" }]
+              : [{ opacity: 0 }, { opacity: 1 }],
         { duration: layer === "tasks" ? 250 : 300, easing: "ease-out" },
       );
   }, [layer]);
@@ -115,7 +125,10 @@ export function SystemPanel({
   );
   return (
     <div
-      className="absolute inset-x-0 top-0 bottom-[6%] z-30 overflow-auto outline-none"
+      className={
+        "absolute inset-x-0 top-0 bottom-[6%] z-30 overflow-auto outline-none" +
+        (layer === "reset" ? " bg-black/60" : "")
+      }
       ref={ref}
       tabIndex={-1}
       style={
@@ -142,6 +155,36 @@ export function SystemPanel({
           {quick(light ? "light" : "dark", <Sun />, () => change(!light))}
           {quick("lock", <Lock />, () => open("lock"))}
         </ActionCenter>
+      )}
+      {layer === "reset" && (
+        <div
+          role="alertdialog"
+          aria-modal="true"
+          aria-labelledby="reset-title"
+          aria-describedby="reset-message"
+          onKeyDown={(e) => {
+            if (e.key !== "Tab") return;
+            e.preventDefault();
+            const [reset, cancel] = e.currentTarget.querySelectorAll("button");
+            (document.activeElement === cancel ? reset : cancel).focus();
+          }}
+          className="origin-top bg-neutral-200 px-[5%] py-[4%] text-black dark:bg-[#1f1f1f] dark:text-white"
+        >
+          <h2 id="reset-title" className="text-[6.67cqw] font-semibold">
+            Reset demo?
+          </h2>
+          <p id="reset-message" className="my-[4%] text-[4.72cqw] leading-snug">
+            Restore the original Start layout, theme and backgrounds? This
+            removes custom folders and keeps your notes, appointments and
+            photos.
+          </p>
+          <div className="grid grid-cols-2 gap-[2.5cqw]">
+            <Button onClick={resetDemo}>reset</Button>
+            <Button data-cancel onClick={close}>
+              cancel
+            </Button>
+          </div>
+        </div>
       )}
       {layer === "volume" && (
         <div className="p-[5%] bg-neutral-200 dark:bg-[#1f1f1f]">

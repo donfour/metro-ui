@@ -75,6 +75,7 @@ try {
   await page.goto(base);
   await pane("Start");
   await geometry();
+  const originalBoard = await saved("start.v1");
   await drag("Phone", "Messaging");
   await click("Back");
   assert.equal((await saved("start.v1")).tiles[0].id, "Messaging");
@@ -273,6 +274,58 @@ try {
   await preview.click();
   assert.equal(await background(button("Weather")), folderSky);
   await page.context().setOffline(false);
+  // Reset only the appearance. Preserve the user's appointments and forecast.
+  const customBoard = await saved("start.v1");
+  const appointments = await saved("appointments");
+  assert.notDeepEqual(customBoard, originalBoard);
+  await click("Notifications");
+  await click("ALL SETTINGS");
+  await page.getByRole("switch", { name: "Light background" }).click();
+  await click("Background 2");
+  await click("Lock photo 3");
+  await click("reset demo");
+  const dialog = page.getByRole("alertdialog", { name: "Reset demo?" });
+  await dialog.waitFor();
+  await shot("reset");
+  assert.ok(
+    await button("cancel").evaluate((el) => el === document.activeElement),
+  );
+  await page.keyboard.press("Tab");
+  assert.ok(
+    await button("reset").evaluate((el) => el === document.activeElement),
+  );
+  await page.keyboard.press("Shift+Tab");
+  assert.ok(
+    await button("cancel").evaluate((el) => el === document.activeElement),
+  );
+  await click("cancel");
+  await dialog.waitFor({ state: "hidden" });
+  assert.deepEqual(await saved("start.v1"), customBoard);
+  assert.equal(await saved("wall"), 1);
+  assert.equal(await saved("lockPhoto"), 2);
+  await click("reset demo");
+  await click("Back");
+  await button("reset demo").waitFor();
+  assert.equal(await saved("light"), true);
+  await click("reset demo");
+  await click("reset");
+  await pane("Start");
+  await page.reload();
+  await pane("Start");
+  assert.deepEqual(await saved("start.v1"), originalBoard);
+  assert.equal(await saved("wall"), -1);
+  assert.equal(await saved("lockPhoto"), 0);
+  assert.equal(await saved("columns"), false);
+  assert.equal(await saved("light"), false);
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("phone.theme")),
+    "Cyan",
+  );
+  assert.deepEqual(await saved("appointments"), appointments);
+  await button("Weather").getByText("London").waitFor();
+  console.log(
+    "Reset cancellation, Back, persistent defaults and retained data passed",
+  );
   assert.deepEqual(errors, []);
   console.log(
     "Camera stream, durable photo storage, deletion and offline launch passed",

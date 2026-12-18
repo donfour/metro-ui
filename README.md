@@ -24,6 +24,7 @@ Open [the local phone](http://localhost:3000/phone/) to try this branch. The Git
 - **Start** — Hold a tile to edit. Drag and release to reorder, or pause over another tile until it highlights and release to create a folder. Open the folder to edit its name or move an app out. The corner buttons resize or unpin. Press Back to finish.
 - **Keyboard** — Focus a tile and press Space to pick it up. Use arrow keys to move, Shift + arrow to group, and Space to drop. Escape acts as Back.
 - **Apps** — Swipe left from Start, tap a letter to jump, or hold an app to pin it again. In Settings, try a six-column grid and a photo behind the tiles.
+- **Reset** — In Settings, select **reset demo** and confirm to restore the original Start layout, dark theme, Cyan accent and backgrounds. This removes custom folders and keeps your personal data.
 - **Lock screen** — Add an upcoming appointment in Calendar and resize its tile to wide. Lock from Settings or press F3 to see the same appointment. Swipe up to unlock.
 - **System controls** — Pull down the status bar for Action Center. Hold Back or press F2 for recent apps. Tap a card to return, or swipe it down to close. Try switching away from an unfinished message and returning to the draft.
 - **Music** — Swipe between Panorama sections. Use the app bar's ellipsis to open a local audio file. Sample tracks use Web Audio. Playback stops when you leave Music.

@@ -73,11 +73,19 @@ function Views({ items }: { items: Record<string, ReactNode> }) {
     </Pivot>
   );
 }
+const defaultAppearance = {
+  accent: "Cyan",
+  wall: -1,
+  lockPhoto: 0,
+  columns: false,
+  light: false,
+};
+
 function Phone() {
   const [{ page, id }, route] = useState(readRoute);
   const [now, tick] = useState(new Date());
   const [accent, select] = useState(
-    localStorage.getItem("phone.theme") || "Cyan",
+    localStorage.getItem("phone.theme") || defaultAppearance.accent,
   );
   const [fahrenheit, convert] = useState(
     localStorage.getItem("phone.units") === "F",
@@ -85,11 +93,14 @@ function Phone() {
   const [seen, mark] = useState<string[]>([]);
   const { photos, update, error } = usePhotos();
   const [cover, pin] = useSaved("cover", 0);
-  const [wall, background] = useSaved("wall", -1);
-  const [lockPhoto, lockImage] = useSaved("lockPhoto", 0);
+  const [wall, background] = useSaved("wall", defaultAppearance.wall);
+  const [lockPhoto, lockImage] = useSaved(
+    "lockPhoto",
+    defaultAppearance.lockPhoto,
+  );
   const [board, save] = useSaved("start.v1", startBoard);
-  const [more, columns] = useSaved("columns", false);
-  const [light, changeTheme] = useSaved("light", false);
+  const [more, columns] = useSaved("columns", defaultAppearance.columns);
+  const [light, changeTheme] = useSaved("light", defaultAppearance.light);
   const [weather, setWeather] = useSaved("forecast", sample);
   const [events, add] = useSaved<Appointment[]>("appointments", []);
   const sorted = events.slice().sort((a, b) => a.time.localeCompare(b.time));
@@ -121,6 +132,21 @@ function Phone() {
   const pinned =
     board.tiles.some((t) => t.id === menu) ||
     Object.values(board.groups).some((g) => g.tiles.some((t) => t.id === menu));
+  const resetTrigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (layer !== "reset") return;
+    return () => resetTrigger.current?.focus({ preventScroll: true });
+  }, [layer]);
+  function resetDemo() {
+    save(startBoard);
+    select(defaultAppearance.accent);
+    columns(defaultAppearance.columns);
+    changeTheme(defaultAppearance.light);
+    background(defaultAppearance.wall);
+    lockImage(defaultAppearance.lockPhoto);
+    open("");
+    go("Start");
+  }
   function togglePin() {
     const groups = { ...board.groups };
     for (const [k, g] of Object.entries(groups)) {
@@ -785,9 +811,16 @@ function Phone() {
               Fahrenheit
               <Switch checked={fahrenheit} onCheckedChange={convert} />
             </label>
-            <Button data-metro-item onClick={() => go("Start")}>
-              show Start
-            </Button>
+            <div data-metro-item className="flex flex-wrap gap-3">
+              <Button onClick={() => go("Start")}>show Start</Button>
+              <Button
+                ref={resetTrigger}
+                aria-haspopup="dialog"
+                onClick={() => open("reset")}
+              >
+                reset demo
+              </Button>
+            </div>
             <div data-metro-item className="settings-extra">
               <label>
                 Light background
@@ -956,6 +989,7 @@ function Phone() {
         tasks={taskList}
         resume={resume}
         quit={quit}
+        resetDemo={resetDemo}
         volume={volume}
         adjust={adjust}
         menu={menu}

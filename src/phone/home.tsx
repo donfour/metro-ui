@@ -91,7 +91,7 @@ export function Home({
           {tile("Settings")}
         </div>
       </div>
-      <button className="all-apps" onClick={() => go("Apps")}>
+      <button data-metro-item className="all-apps" onClick={() => go("Apps")}>
         all apps <ArrowRight />
       </button>
     </div>

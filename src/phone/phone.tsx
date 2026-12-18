@@ -14,6 +14,7 @@ import {
   ChevronRight,
   Star,
 } from "lucide-react";
+import { MetroTransition } from "../components/ui/metro-transition";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { Switch } from "../components/ui/switch";
@@ -41,8 +42,13 @@ import "./phone.css";
 
 function Views({ items }: { items: Record<string, ReactNode> }) {
   return (
-    <Pivot defaultValue={Object.keys(items)[0]}>
-      <PivotList>
+    <Pivot
+      defaultValue={history.state?.pivot ?? Object.keys(items)[0]}
+      onValueChange={(pivot) =>
+        history.replaceState({ ...history.state, pivot }, "")
+      }
+    >
+      <PivotList data-metro-item>
         {Object.keys(items).map((name) => (
           <PivotTrigger key={name} value={name}>
             {name}
@@ -77,25 +83,34 @@ function Phone() {
   const [added, add] = useState<string[]>([]);
   const [event, edit] = useState("");
   const scroll = useRef<HTMLDivElement>(null);
-  const touch = useRef(0);
+  const touch = useRef<[number, number] | null>(null);
+  const [direction, setDirection] = useState<"forward" | "back">("forward");
+  const pane = () =>
+    scroll.current?.querySelector<HTMLElement>("[data-metro-pane]:last-child");
+
   const depth = useRef(0);
   function back() {
+    if (page === "Start") return;
     if (depth.current > 0 && history.length > 1) history.back();
-    else if (page !== "Start") go("Start");
+    else go("Start");
   }
   useEffect(() => {
     const change = () => {
       const r = readRoute();
-      if (history.state?.depth === undefined) {
+      const previousDepth = depth.current;
+      const isHistoryMove = history.state?.depth !== undefined;
+      if (!isHistoryMove) {
         depth.current = r.page === "Start" ? 0 : depth.current + 1;
         history.replaceState({ depth: depth.current }, "");
       } else depth.current = history.state.depth;
+      setDirection(
+        isHistoryMove && depth.current < previousDepth ? "back" : "forward",
+      );
       route(r);
       type("");
       find("");
       mark((old) => (old.includes(r.page) ? old : [...old, r.page]));
       document.title = r.page + " · Metro Phone";
-      scroll.current?.scrollTo(0, 0);
     };
     change();
     window.addEventListener("hashchange", change);
@@ -111,8 +126,8 @@ function Phone() {
     localStorage.setItem("phone.notes", notes);
   }, [accent, fahrenheit, notes]);
   useEffect(() => {
-    if (page === "Thread")
-      scroll.current?.scrollTo(0, scroll.current.scrollHeight);
+    const current = pane();
+    if (page === "Thread" && current) current.scrollTop = current.scrollHeight;
   }, [replies, page]);
   const friend = friends[id] ?? friends[0];
   const mail = mailItems[id] ?? mailItems[0];
@@ -128,11 +143,18 @@ function Phone() {
         {subset.map((i) => {
           const f = friends[i];
           return (
-            <button className="row" key={i} onClick={() => go("Thread", i)}>
-              <img src={f.portrait} alt="" />
+            <button
+              data-metro-item
+              className="row"
+              key={i}
+              onClick={() => go("Thread", i)}
+            >
+              <img data-metro-secondary src={f.portrait} alt="" />
               <span>
-                {f.name}
-                <small>
+                <span className="block" data-metro-label={f.name}>
+                  {f.name}
+                </span>
+                <small data-metro-secondary>
                   {kind === "Messaging"
                     ? (replies[i]?.at(-1) ?? f.body)
                     : kind === "People"
@@ -162,8 +184,10 @@ function Phone() {
       case "Search":
         return (
           <>
-            <h1>{page === "Apps" ? "apps" : "search"}</h1>
+            <h1 data-metro-item>{page === "Apps" ? "apps" : "search"}</h1>
             <Input
+              data-metro-item
+              data-metro-autofocus={page === "Search" ? true : undefined}
               autoFocus={page === "Search"}
               placeholder="find an app"
               aria-label="Find an app"
@@ -176,24 +200,30 @@ function Phone() {
                 name.toLowerCase().includes(query.toLowerCase()),
               )
               .map((name) => (
-                <button className="row" onClick={() => go(name)} key={name}>
+                <button
+                  data-metro-item
+                  className="row"
+                  onClick={() => go(name)}
+                  key={name}
+                >
                   <i style={{ backgroundColor: colors[name] }}>{apps[name]}</i>
                   {name}
                 </button>
               ))}
             {!Object.keys(apps).some((n) =>
               n.toLowerCase().includes(query.toLowerCase()),
-            ) && <p>No matching apps</p>}
+            ) && <p data-metro-item>No matching apps</p>}
           </>
         );
       case "Notifications":
         return (
           <>
-            <h1>notifications</h1>
+            <h1 data-metro-item>notifications</h1>
             {Object.entries(counts).map(
               ([name, n]) =>
                 n > 0 && (
                   <button
+                    data-metro-item
                     className="row"
                     key={name}
                     onClick={() => go(name as AppName)}
@@ -203,9 +233,13 @@ function Phone() {
                 ),
             )}
             {Object.values(counts).every((n) => !n) && (
-              <p>No new notifications</p>
+              <p data-metro-item>No new notifications</p>
             )}
-            <Button className="mt-8" onClick={() => go("Settings")}>
+            <Button
+              data-metro-item
+              className="mt-8"
+              onClick={() => go("Settings")}
+            >
               all settings
             </Button>
           </>
@@ -213,7 +247,9 @@ function Phone() {
       case "Phone":
         return (
           <>
-            <div className="kicker">Phone</div>
+            <div data-metro-item className="kicker">
+              Phone
+            </div>
             <Views
               items={{
                 history: list("Phone", all),
@@ -226,7 +262,9 @@ function Phone() {
       case "Messaging":
         return (
           <>
-            <div className="kicker">Messaging</div>
+            <div data-metro-item className="kicker">
+              Messaging
+            </div>
             <Views
               items={{
                 threads: list("Messaging", all),
@@ -238,7 +276,9 @@ function Phone() {
       case "People":
         return (
           <>
-            <div className="kicker">People</div>
+            <div data-metro-item className="kicker">
+              People
+            </div>
             <Views
               items={{
                 all: list("People", [1, 3, 0, 5, 4, 2]),
@@ -251,15 +291,22 @@ function Phone() {
       case "Thread":
         return (
           <>
-            <div className="kicker">Messaging · local demo</div>
-            <h1>{friend.name.split(" ")[0]}</h1>
-            <div className="bubble">{friend.body}</div>
+            <div data-metro-item className="kicker">
+              Messaging · local demo
+            </div>
+            <h1 data-metro-item data-metro-title={friend.name}>
+              {friend.name.split(" ")[0]}
+            </h1>
+            <div data-metro-item className="bubble">
+              {friend.body}
+            </div>
             {replies[id]?.map((text, i) => (
-              <div className="bubble mine" key={i}>
+              <div data-metro-item className="bubble mine" key={i}>
                 {text}
               </div>
             ))}
             <form
+              data-metro-item
               className="compose"
               onSubmit={(e) => {
                 e.preventDefault();
@@ -278,7 +325,7 @@ function Phone() {
                 value={draft}
                 onChange={(e) => type(e.target.value)}
               />
-              <Button size="icon" aria-label="Send locally">
+              <Button data-metro-item size="icon" aria-label="Send locally">
                 <Send size={18} />
               </Button>
             </form>
@@ -287,9 +334,12 @@ function Phone() {
       case "Email":
         return (
           <>
-            <div className="kicker">Mail</div>
-            <h2>{mail[1]}</h2>
+            <div data-metro-item className="kicker">
+              Mail
+            </div>
+            <h2 data-metro-item>{mail[1]}</h2>
             <button
+              data-metro-item
               className="row"
               onClick={() =>
                 star(
@@ -302,7 +352,7 @@ function Phone() {
               <Star fill={stars.includes(id) ? "currentColor" : "none"} />
               {mail[0]}
             </button>
-            <p>{mail[2]}</p>
+            <p data-metro-item>{mail[2]}</p>
           </>
         );
       case "Mail": {
@@ -312,6 +362,7 @@ function Phone() {
               (!saved || stars.includes(i)) && (
                 <button
                   key={name}
+                  data-metro-item
                   className="row"
                   onClick={() => go("Email", i)}
                 >
@@ -324,7 +375,9 @@ function Phone() {
           );
         return (
           <>
-            <div className="kicker">Mail</div>
+            <div data-metro-item className="kicker">
+              Mail
+            </div>
             <Views
               items={{
                 inbox: inbox(false),
@@ -337,11 +390,13 @@ function Phone() {
       case "Photos":
         return (
           <>
-            <div className="kicker">Photos</div>
+            <div data-metro-item className="kicker">
+              Photos
+            </div>
             <Views
               items={{
                 "camera roll": (
-                  <div className="gallery">
+                  <div data-metro-item className="gallery">
                     {photos.map((src, i) => (
                       <button
                         aria-label={"Photo " + (i + 1)}
@@ -354,7 +409,11 @@ function Phone() {
                   </div>
                 ),
                 albums: (
-                  <button className="row" onClick={() => go("Image", 0)}>
+                  <button
+                    data-metro-item
+                    className="row"
+                    onClick={() => go("Image", 0)}
+                  >
                     All photos · {photos.length}
                   </button>
                 ),
@@ -365,11 +424,16 @@ function Phone() {
       case "Image":
         return (
           <>
-            <div className="kicker">
+            <div data-metro-item className="kicker">
               Photos · {image + 1} / {photos.length}
             </div>
-            <img className="viewer" src={photos[image]} alt="Selected photo" />
-            <div className="flex items-center justify-between">
+            <img
+              data-metro-item
+              className="viewer"
+              src={photos[image]}
+              alt="Selected photo"
+            />
+            <div data-metro-item className="flex items-center justify-between">
               <button
                 aria-label="Previous photo"
                 onClick={() =>
@@ -398,13 +462,16 @@ function Phone() {
       case "Camera":
         return (
           <>
-            <h1>camera</h1>
-            <Camera size={95} className="my-12" />
-            <p>
+            <h1 data-metro-item>camera</h1>
+            <Camera data-metro-item size={95} className="my-12" />
+            <p data-metro-item>
               Choose or take a picture to add it to this session's Photos tile.
               It stays on your device.
             </p>
-            <label className="inline-block cursor-pointer border-2 px-4 py-2 mt-6 focus-within:outline">
+            <label
+              data-metro-item
+              className="inline-block cursor-pointer border-2 px-4 py-2 mt-6 focus-within:outline"
+            >
               <input
                 className="sr-only"
                 type="file"
@@ -425,19 +492,24 @@ function Phone() {
       case "Calendar":
         return (
           <>
-            <div className="kicker">Calendar</div>
-            <h1>agenda</h1>
-            <p>{now.toLocaleDateString("en-US", { dateStyle: "full" })}</p>
+            <div data-metro-item className="kicker">
+              Calendar
+            </div>
+            <h1 data-metro-item>agenda</h1>
+            <p data-metro-item>
+              {now.toLocaleDateString("en-US", { dateStyle: "full" })}
+            </p>
             {[
               "10:00 AM · Design review",
               "7:00 PM · Dinner with Maya",
               ...added,
             ].map((s, i) => (
-              <div className="event" key={i}>
+              <div data-metro-item className="event" key={i}>
                 {s}
               </div>
             ))}
             <form
+              data-metro-item
               className="compose"
               onSubmit={(e) => {
                 e.preventDefault();
@@ -453,22 +525,27 @@ function Phone() {
                 value={event}
                 onChange={(e) => edit(e.target.value)}
               />
-              <Button>add</Button>
+              <Button data-metro-item>add</Button>
             </form>
           </>
         );
       case "Weather":
         return (
           <>
-            <div className="kicker">Weather · sample forecast</div>
-            <h1>Seattle</h1>
-            <div className="big flex gap-6 items-center">
+            <div data-metro-item className="kicker">
+              Weather · sample forecast
+            </div>
+            <h1 data-metro-item>Seattle</h1>
+            <div data-metro-item className="big flex gap-6 items-center">
               <CloudSun size={84} />
               {units(fahrenheit)}
             </div>
-            Partly cloudy<h2>forecast</h2>
+            <span className="block" data-metro-item>
+              Partly cloudy
+            </span>
+            <h2 data-metro-item>forecast</h2>
             {[21, 23, 19, 22].map((temp, i) => (
-              <div className="row justify-between" key={i}>
+              <div data-metro-item className="row justify-between" key={i}>
                 {new Date(
                   now.getFullYear(),
                   now.getMonth(),
@@ -477,7 +554,11 @@ function Phone() {
                 <span>{units(fahrenheit, temp)}</span>
               </div>
             ))}
-            <Button className="mt-5" onClick={() => convert(!fahrenheit)}>
+            <Button
+              data-metro-item
+              className="mt-5"
+              onClick={() => convert(!fahrenheit)}
+            >
               use °{fahrenheit ? "C" : "F"}
             </Button>
           </>
@@ -485,10 +566,12 @@ function Phone() {
       case "Settings":
         return (
           <>
-            <div className="kicker">Settings</div>
-            <h1>theme</h1>
-            <p>Accent color · {accent}</p>
-            <div className="swatches">
+            <div data-metro-item className="kicker">
+              Settings
+            </div>
+            <h1 data-metro-item>theme</h1>
+            <p data-metro-item>Accent color · {accent}</p>
+            <div data-metro-item className="swatches">
               {Object.entries(accents).map(([name, value]) => (
                 <button
                   key={name}
@@ -502,11 +585,13 @@ function Phone() {
                 </button>
               ))}
             </div>
-            <label className="row justify-between">
+            <label data-metro-item className="row justify-between">
               Fahrenheit
               <Switch checked={fahrenheit} onCheckedChange={convert} />
             </label>
-            <Button onClick={() => go("Start")}>show Start</Button>
+            <Button data-metro-item onClick={() => go("Start")}>
+              show Start
+            </Button>
           </>
         );
       case "Music":
@@ -518,15 +603,16 @@ function Phone() {
       case "Notes":
         return (
           <>
-            <h1>notes</h1>
+            <h1 data-metro-item>notes</h1>
             <textarea
+              data-metro-item
               className="paper"
               aria-label="Notes"
               placeholder="write something..."
               value={notes}
               onChange={(e) => write(e.target.value)}
             />
-            <p>Saved on this device</p>
+            <p data-metro-item>Saved on this device</p>
           </>
         );
     }
@@ -555,17 +641,41 @@ function Phone() {
         className="screen"
         ref={scroll}
         onTouchStart={(e) => {
-          touch.current = e.touches[0].clientX;
+          const t = e.touches[0];
+          touch.current =
+            e.touches.length === 1 ? [t.clientX, t.clientY] : null;
         }}
         onTouchEnd={(e) => {
-          const distance = e.changedTouches[0].clientX - touch.current;
+          if (
+            !touch.current ||
+            scroll.current?.firstElementChild?.ariaBusy === "true"
+          )
+            return;
+          const [x, y] = touch.current;
+          touch.current = null;
+          const t = e.changedTouches[0];
+          const distance = t.clientX - x;
+          if (Math.abs(t.clientY - y) > Math.abs(distance)) return;
           if (page === "Start" && distance < -80) go("Apps");
-          if (page === "Apps" && distance > 80) go("Start");
+          if (page === "Apps" && distance > 80) back();
         }}
       >
-        <div key={page + id} className={page === "Start" ? "home" : "app"}>
-          {screen()}
-        </div>
+        <MetroTransition
+          viewKey={page + id}
+          direction={direction}
+          kind={
+            page === "Start"
+              ? "start"
+              : page === "Apps"
+                ? "apps"
+                : page === "Thread"
+                  ? "thread"
+                  : "page"
+          }
+          className="h-full"
+        >
+          <div className={page === "Start" ? "home" : "app"}>{screen()}</div>
+        </MetroTransition>
       </div>
       <nav aria-label="Phone navigation" className="hardware">
         <button onClick={back} aria-label="Back">
@@ -575,7 +685,7 @@ function Phone() {
           aria-label="Start"
           onClick={() => {
             go("Start");
-            scroll.current?.scrollTo(0, 0);
+            if (page === "Start") pane()?.scrollTo(0, 0);
           }}
         >
           <span />

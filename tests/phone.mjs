@@ -12,7 +12,11 @@ try {
   page.setDefaultTimeout(3500);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
-  const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
+  const settled = () => page.locator('.screen > [aria-busy="false"]').waitFor();
+  const tap = async (name) => {
+    await settled();
+    await page.getByRole("button", { name, exact: true }).tap();
+  };
   const route = (name) => page.waitForURL("**/#" + name);
   const url = process.env.TEST_URL || "http://127.0.0.1:3000/";
   await page.goto(new URL("phone/", url).href);
@@ -24,7 +28,7 @@ try {
   );
   const cdp = await page.context().newCDPSession(page);
   async function swipe(y) {
-    await page.waitForTimeout(450);
+    await settled();
     for (const [type, x] of [
       ["touchStart", 300],
       ["touchMove", 200],
@@ -41,7 +45,7 @@ try {
   }
   await swipe(250);
   await route("Apps");
-  await page.waitForTimeout(450);
+  await settled();
   await tap("People");
   await route("People");
   await swipe(190);
@@ -50,7 +54,7 @@ try {
   await tap("Settings");
   await tap("Magenta");
   await tap("show Start");
-  await page.waitForTimeout(500);
+  await settled();
   assert.equal(
     await page
       .locator(".wp-tile.Phone")
@@ -65,7 +69,9 @@ try {
     new URL("lake.jpg", url).pathname,
   );
   await tap("Messaging");
+  await settled();
   await page.locator(".row").first().tap();
+  await settled();
   await page.getByPlaceholder("type a message").fill("See you there");
   await tap("Send locally");
   await page.getByText("See you there").waitFor();
@@ -81,6 +87,8 @@ try {
   await tap("next");
   await tap("pause");
   await tap("Start");
+  await settled();
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 320, height: 568 });
   for (const name of [
     "Phone",
@@ -99,6 +107,7 @@ try {
   ]) {
     await tap(name);
     await route(name);
+    await settled();
     await page.locator(".app").waitFor();
     assert.ok(
       await page.evaluate(

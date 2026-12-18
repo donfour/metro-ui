@@ -10,6 +10,7 @@ import {
   Download,
   Grid2x2,
   Layers,
+  Film,
   Menu,
   Moon,
   Palette,
@@ -57,8 +58,7 @@ const pages = [
   {
     name: "components",
     title: "Components",
-    description:
-      "Explore all 12 components. Open a component for installation, usage, and source code.",
+    description: `Explore all ${catalog.length} components. Open a component for installation, usage, and source code.`,
   },
   ...catalog,
 ];
@@ -74,6 +74,7 @@ const icons: Record<string, LucideIcon> = {
   input: TextCursorInput,
   "list-picker": ListFilter,
   "live-tile": PanelsTopLeft,
+  "metro-transition": Film,
   pivot: GalleryHorizontal,
   progress: Loader,
   "radio-group": CircleDot,
@@ -173,6 +174,29 @@ function Docs({ name }: { name: string }) {
           <Demo name={name} />
         </div>
       </div>
+      {name === "metro-transition" && (
+        <>
+          <h2>motion</h2>
+          <p>
+            Change <code>viewKey</code> to trigger a turn. Mark each row or tile
+            with <code>data-metro-item</code> to stagger it. Without markers,
+            the whole page turns. Use <code>direction="back"</code> to return.
+          </p>
+          <p>
+            On Start, tiles turn away from the bottom right. The selected tile
+            waits another 150 ms. In an app, rows turn in from the top. Reduced
+            motion skips both stages.
+          </p>
+          <p>
+            <a href={import.meta.env.BASE_URL + "phone/"}>Try the phone demo</a>{" "}
+            or read the{" "}
+            <a href="https://wp8.vercel.app/design/motion">
+              WP8 motion reference
+            </a>
+            .
+          </p>
+        </>
+      )}
       <h2>
         <Terminal />
         installation
@@ -226,8 +250,8 @@ function Install() {
       <Code text="npx shadcn@latest init" />
       <h2>2. add Metro UI</h2>
       <p>
-        Install all 12 components and the theme. Check for existing components
-        with the same names before accepting replacements.
+        Install all {catalog.length} components and the theme. Check for
+        existing components with the same names before accepting replacements.
       </p>
       <Code text={install("metro")} />
       <p>

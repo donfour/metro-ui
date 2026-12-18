@@ -33,10 +33,11 @@ In your React project configured with Tailwind v4, use `npx shadcn@latest init` 
 
 ```sh
 npx shadcn@latest add https://donfour.github.io/metro-ui/r/live-tile.json
+npx shadcn@latest add https://donfour.github.io/metro-ui/r/metro-transition.json
 npx shadcn@latest add https://donfour.github.io/metro-ui/r/pivot.json
 ```
 
-**All 12 components and the theme**
+**All 13 components and the theme**
 
 ```sh
 npx shadcn@latest add https://donfour.github.io/metro-ui/r/metro.json
@@ -77,11 +78,20 @@ export function Inbox() {
 | input | Input |
 | list-picker | ListPicker, ListPickerTrigger, ListPickerValue, ListPickerContent, ListPickerItem |
 | live-tile | LiveTile |
+| metro-transition | MetroTransition |
 | pivot | Pivot, PivotList, PivotTrigger, PivotContent |
 | progress | Progress |
 | radio-group | RadioGroup, RadioGroupItem |
 | slider | Slider |
 | switch | Switch |
+
+## Page transitions
+
+Try [MetroTransition in slow motion](https://donfour.github.io/metro-ui/#metro-transition). In the [phone demo](https://donfour.github.io/metro-ui/phone/), open Messaging, select a conversation, then press Back to see the contact name return to the list.
+
+Keep `MetroTransition` mounted and change its `viewKey` as you navigate. Set `kind` to `start`, `apps`, `page` or `thread` and use `direction="back"` for a return trip. Give the container a height and mark each heading or row with `data-metro-item` to stagger the turns. LiveTile already includes this attribute. For a conversation, give the contact name and destination heading matching `data-metro-label` and `data-metro-title` values.
+
+The timing follows the [Windows Phone 8.1 motion reference](https://wp8.vercel.app/design/motion.md). Start tiles turn away from the bottom right, each over 128 ms. The tapped tile waits an extra 150 ms after the last other tile starts. Incoming rows turn in from the top, each over 180 ms. The browser implementation approximates the easing curves using the Web Animations API and skips motion when the user prefers reduced motion.
 
 ## Styling
 

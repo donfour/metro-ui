@@ -35,6 +35,11 @@
     "description": "A Start screen tile with a label, count, or custom content."
   },
   {
+    "name": "metro-transition",
+    "title": "Metro Transition",
+    "description": "Tap a tile to see it leave last. Choose back to watch the Start screen return."
+  },
+  {
     "name": "pivot",
     "title": "Pivot",
     "description": "Switch between related views by tapping, swiping, or using arrow keys."

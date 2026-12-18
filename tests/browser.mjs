@@ -67,6 +67,9 @@ try {
   await role("tab").press("ArrowRight");
   await page.getByRole("tab", { name: "recent", selected: true }).waitFor();
   const cdp = await page.context().newCDPSession(page);
+  await role("tabpanel").evaluate((el) =>
+    Promise.all(el.getAnimations().map((a) => a.finished)),
+  );
   const panel = await role("tabpanel").boundingBox();
   for (const [type, dx] of [
     ["touchStart", 10],

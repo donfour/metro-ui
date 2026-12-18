@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { Panorama } from "../components/ui/panorama";
+import { DateTimePicker } from "../components/ui/date-time-picker";
 import { Pause, Play, SkipForward, SkipBack } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { AppBar, AppBarButton } from "../components/ui/app-bar";
@@ -71,7 +73,15 @@ export function Calculator() {
     </>
   );
 }
-export function Clock({ now }: { now: Date }) {
+export function Clock({
+  now,
+  alarm,
+  setAlarm,
+}: {
+  now: Date;
+  alarm: string;
+  setAlarm: (v: string) => void;
+}) {
   const [elapsed, set] = useState(0);
   const [start, run] = useState<number | null>(null);
   const [current, tick] = useState(0);
@@ -88,6 +98,18 @@ export function Clock({ now }: { now: Date }) {
         {now.toLocaleTimeString("en-US", { timeStyle: "short" })}
       </div>
       <p>{now.toLocaleDateString("en-US", { dateStyle: "full" })}</p>
+      <h2>alarm</h2>
+      <div className="flex gap-4">
+        <DateTimePicker
+          kind="time"
+          value={alarm || "07:00"}
+          onChange={setAlarm}
+        />
+        {alarm && <Button onClick={() => setAlarm("")}>off</Button>}
+      </div>
+      <p className="text-sm mt-3">
+        {alarm ? "Reminder while Metro Phone is open" : "Off"}
+      </p>
       <h2>stopwatch</h2>
       <div className="timer">
         {[
@@ -128,11 +150,34 @@ const songs = [
   ["Pines", [48, 55, 60, 64, 67, 64, 60, 55]],
   ["Drift", [50, 62, 66, 69, 73, 69, 66, 62]],
 ] as const;
-export function Music() {
+export function Music({
+  onTrack,
+  volume,
+}: {
+  onTrack: (v: string) => void;
+  volume: number;
+}) {
+  const [file, setFile] = useState<File>();
+  const player = useRef<HTMLAudioElement>(null);
+  const path = useRef("");
+  useEffect(
+    () => () => {
+      if (path.current) URL.revokeObjectURL(path.current);
+    },
+    [],
+  );
+  useEffect(() => {
+    if (player.current) player.current.volume = volume / 30;
+  }, [volume, file]);
   const [track, skip] = useState(0);
   const [playing, toggle] = useState(false);
   const audio = useRef<AudioContext | null>(null);
   function play() {
+    if (file && player.current) {
+      if (playing) player.current.pause();
+      else void player.current.play().catch(() => toggle(false));
+      return;
+    }
     audio.current ??= new AudioContext();
     void audio.current.resume();
     toggle(!playing);
@@ -145,10 +190,11 @@ export function Music() {
   );
   useEffect(() => {
     const ctx = audio.current;
-    if (!playing || !ctx) return;
+    if (!playing || !ctx || file) return;
     let index = 0;
     const bus = ctx.createGain();
     bus.connect(ctx.destination);
+    bus.gain.value = volume / 30;
     const ring = () => {
       const note = songs[track][1][index++ % 8];
       const osc = ctx.createOscillator(),
@@ -169,25 +215,91 @@ export function Music() {
       clearInterval(timer);
       bus.disconnect();
     };
-  }, [track, playing]);
-  return (
+  }, [track, playing, file, volume]);
+  useEffect(() => {
+    if (playing) onTrack(file?.name ?? songs[track][0]);
+  }, [playing, file, track, onTrack]);
+  function choose(n: number) {
+    setFile(undefined);
+    skip(n);
+    if (playing && file) toggle(false);
+  }
+  const controls = (
     <>
-      <div className="kicker">MUSIC + VIDEOS</div>
-      <h1>now playing</h1>
-      <img className="cover" src={initialPhotos[track]} alt="" />
-      <h2>{songs[track][0]}</h2>
-      <p>Metro · Ambient loops</p>
-      <AppBar className="mt-8">
-        <AppBarButton label="previous" onClick={() => skip((track + 2) % 3)}>
+      <img src={initialPhotos[track]} className="cover" alt="" />
+      <div className="text-[7cqw] truncate mt-3">
+        {file?.name ?? songs[track][0]}
+      </div>
+      <p>{file ? "on this device" : "Metro · Ambient loops"}</p>
+      {file && (
+        <audio
+          ref={player}
+          src={path.current}
+          onPlay={() => toggle(true)}
+          onPause={() => toggle(false)}
+          onEnded={() => toggle(false)}
+        />
+      )}
+      <AppBar
+        className="mt-4 !bg-black/60"
+        menu={
+          <label className="cursor-pointer">
+            open audio file
+            <input
+              type="file"
+              accept="audio/*"
+              className="sr-only"
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                toggle(false);
+                if (path.current) URL.revokeObjectURL(path.current);
+                path.current = URL.createObjectURL(f);
+                setFile(f);
+              }}
+            />
+          </label>
+        }
+      >
+        <AppBarButton label="previous" onClick={() => choose((track + 2) % 3)}>
           <SkipBack />
         </AppBarButton>
         <AppBarButton label={playing ? "pause" : "play"} onClick={play}>
           {playing ? <Pause /> : <Play />}
         </AppBarButton>
-        <AppBarButton label="next" onClick={() => skip((track + 1) % 3)}>
+        <AppBarButton label="next" onClick={() => choose((track + 1) % 3)}>
           <SkipForward />
         </AppBarButton>
       </AppBar>
     </>
+  );
+  return (
+    <div className="-mx-[5cqw] -mt-[4cqw]">
+      <Panorama
+        title="music+videos"
+        image={initialPhotos[track]}
+        sections={[
+          { name: "now playing", content: controls },
+          {
+            name: "collection",
+            content: songs.map(([name], i) => (
+              <button
+                className="row"
+                key={name}
+                onClick={() => {
+                  choose(i);
+                  audio.current ??= new AudioContext();
+                  void audio.current.resume();
+                  toggle(true);
+                }}
+              >
+                <img src={initialPhotos[i]} alt="" />
+                {name}
+              </button>
+            )),
+          },
+        ]}
+      />
+    </div>
   );
 }

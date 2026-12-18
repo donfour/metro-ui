@@ -10,13 +10,14 @@
     "build": "tsc --noEmit && npm run registry:build && vite build",
     "preview": "vite preview",
     "test": "npm run registry:build && node --test tests/*.test.mjs",
-    "test:browser": "node tests/browser.mjs && node tests/phone.mjs && node tests/motion.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/phone.mjs && node tests/motion.mjs && node tests/shell.mjs && node tests/gestures.mjs",
     "build:pages": "npm run build -- --base=/metro-ui/ --outDir=dist-pages",
     "deploy": "npm run build:pages && gh-pages -d dist-pages --nojekyll"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
     "@fontsource-variable/roboto": "^5.3.1",
+    "@ui-sdk/core": "0.1.0-beta.26",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.94.0",

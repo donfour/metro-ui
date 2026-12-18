@@ -17,7 +17,8 @@ try {
     await page.goto(url + "#" + name);
     await page.waitForFunction(
       (n) => document.querySelector("h1")?.innerText === n,
-      name.replaceAll("-", " "),
+      catalog.find((c) => c.name === name)?.title.toLowerCase() ??
+        name.replaceAll("-", " "),
     );
   };
   await open("overview");

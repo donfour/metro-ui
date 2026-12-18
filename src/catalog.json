@@ -1,8 +1,18 @@
 [
   {
+    "name": "action-center",
+    "title": "Action Center",
+    "description": "Group notifications and dismiss them with a right swipe or Delete."
+  },
+  {
     "name": "app-bar",
     "title": "App Bar",
     "description": "A row of circular actions with short labels, designed for the bottom of a view."
+  },
+  {
+    "name": "app-switcher",
+    "title": "App Switcher",
+    "description": "Swipe between recent applications and resume one or close it."
   },
   {
     "name": "button",
@@ -15,6 +25,16 @@
     "description": "A square selection control for independent choices."
   },
   {
+    "name": "context-menu",
+    "title": "Context Menu",
+    "description": "A menu of actions for the selected item."
+  },
+  {
+    "name": "date-time-picker",
+    "title": "Date & Time Picker",
+    "description": "Choose a date or time with a full screen of scrolling columns."
+  },
+  {
     "name": "dialog",
     "title": "Dialog",
     "description": "A modal message box with focus management and keyboard dismissal."
@@ -23,6 +43,11 @@
     "name": "input",
     "title": "Input",
     "description": "A high-contrast text field with an accent border on focus."
+  },
+  {
+    "name": "jump-list",
+    "title": "Jump List",
+    "description": "Jump directly to a letter in an alphabetical list."
   },
   {
     "name": "list-picker",
@@ -35,9 +60,29 @@
     "description": "A Start screen tile with a label, count, or custom content."
   },
   {
+    "name": "live-tile-grid",
+    "title": "Live Tile Grid",
+    "description": "Hold to edit tiles. Use Space to pick up or drop and arrow keys to move."
+  },
+  {
+    "name": "lock-screen",
+    "title": "Lock Screen",
+    "description": "Drag upward or press Enter to unlock this preview."
+  },
+  {
     "name": "metro-transition",
     "title": "Metro Transition",
     "description": "Tap a tile to see it leave last. Choose back to watch the Start screen return."
+  },
+  {
+    "name": "panorama",
+    "title": "Panorama",
+    "description": "A horizontally scrolling hub with a shared title and parallax backdrop."
+  },
+  {
+    "name": "photo-viewer",
+    "title": "Photo Viewer",
+    "description": "Swipe to step through photos, double tap or pinch to zoom."
   },
   {
     "name": "pivot",
@@ -48,6 +93,11 @@
     "name": "progress",
     "title": "Progress",
     "description": "A thin, determinate indicator for an operation in progress."
+  },
+  {
+    "name": "progress-ring",
+    "title": "Progress Ring",
+    "description": "An indeterminate progress indicator for loading content."
   },
   {
     "name": "radio-group",
@@ -63,5 +113,20 @@
     "name": "switch",
     "title": "Switch",
     "description": "A two-state setting with a sliding rectangular handle."
+  },
+  {
+    "name": "system-tray",
+    "title": "System Tray",
+    "description": "Status indicators and a pull-down gesture for Action Center."
+  },
+  {
+    "name": "tile-flip",
+    "title": "Tile Flip",
+    "description": "Cycle photos, flip faces or animate a People tile cell."
+  },
+  {
+    "name": "toast",
+    "title": "Toast",
+    "description": "An accent notification with a title and brief detail."
   }
 ]

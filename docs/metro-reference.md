@@ -17,6 +17,12 @@ Baseline is Windows Phone 8.1 Update on Lumia. Use the [Lumia 830 User Guide, Mi
 
 [UI SDK reorder](https://ui-sdk.dev/docs/core/behaviors/create-reorder) counts first-row items for vertical keyboard moves. A wide first row and four small targets below it have different column counts. Use [bindDrag](https://ui-sdk.dev/docs/core/behaviors/bind-drag) and [createAutoScroll](https://ui-sdk.dev/docs/core/behaviors/create-auto-scroll) with rectangle-based targeting. Keep Base UI controls and Web Animations API transitions. A registered item installs its own dependencies.
 
+## Browser adaptations
+
+The editing gesture uses a 500 ms hold, a further 550 ms over a target for grouping and a 250 ms layout transition. These are interaction thresholds for this implementation. The expanded folder exposes an editable name and an arrow for moving a tile out. The keyboard uses the same layout and actions as pointer input.
+
+The progress ring follows the orbiting dots pattern. Its easing and spacing, the notification and switcher entrance curves, and the swipe distance for closing a task are approximations. The switcher previews a copy of the last screen. It restores routes, scroll offsets, Pivot selections and message drafts within the session. It does not keep cameras, audio or every app's internal state alive. Action Center shortcuts operate on the demo and its settings.
+
 ## Review checklist
 
 Compare Start and the app list against the guide at 480 logical units, then test 320 and 390 wide. Verify cancellation, no overlap, accessible names, offline restart, denied camera and location, user data removal, and reduced motion. Check native touch arbitration, safe areas and installation separately in iOS Safari and Android Chrome. Browser captures do not establish native parity.

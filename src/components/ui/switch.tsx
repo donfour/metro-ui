@@ -17,7 +17,7 @@ export function Switch({
       {...props}
     >
       <span className="flex h-full w-full items-center bg-current/20 group-data-[checked]:bg-[var(--metro-accent,#1ba1e2)]">
-        <UI.Thumb className="block h-7 w-3 bg-current ring-2 ring-white dark:ring-black motion-safe:transition-transform -translate-x-1.5 data-[checked]:translate-x-10" />
+        <UI.Thumb className="block h-7 w-3 bg-current ring-2 ring-white dark:ring-black motion-safe:transition-transform motion-safe:duration-500 -translate-x-1.5 data-[checked]:translate-x-10" />
       </span>
     </UI.Root>
   );

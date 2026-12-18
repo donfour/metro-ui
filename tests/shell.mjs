@@ -1,0 +1,204 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright-core";
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
+  args: [
+    "--use-fake-device-for-media-stream",
+    "--use-fake-ui-for-media-stream",
+  ],
+});
+const base = new URL("phone/", process.env.TEST_URL || "http://127.0.0.1:3000/")
+  .href;
+const page = await browser.newPage({
+  hasTouch: true,
+  viewport: { width: 390, height: 844 },
+  reducedMotion: "reduce",
+});
+page.setDefaultTimeout(4500);
+const errors = [];
+page.on("pageerror", (e) => errors.push(e.message));
+const button = (name) => page.getByRole("button", { name, exact: true });
+const click = async (name) => button(name).click();
+const shot = async (name) => {
+  if (process.env.CAPTURE_DIR)
+    await page.screenshot({
+      path: process.env.CAPTURE_DIR + "/" + name + ".png",
+    });
+};
+const pane = (s) => page.locator('[data-metro-pane="' + s + '0"]').waitFor();
+const saved = (key) =>
+  page.evaluate((k) => JSON.parse(localStorage.getItem("phone." + k)), key);
+const geometry = async () => {
+  const rects = await page
+    .locator(".wp-start [data-cell]")
+    .evaluateAll((nodes) =>
+      nodes.map((el) => el.getBoundingClientRect().toJSON()),
+    );
+  for (const [i, a] of rects.entries()) {
+    assert.ok(a.width > 0 && a.height > 0 && a.right <= 391);
+    for (const b of rects.slice(i + 1))
+      assert.ok(
+        a.bottom <= b.top + 0.5 ||
+          b.bottom <= a.top + 0.5 ||
+          a.left >= b.right - 0.5 ||
+          b.left >= a.right - 0.5,
+      );
+  }
+};
+async function drag(a, b, hold = 0) {
+  const src = await button(a).boundingBox(),
+    dest = await button(b).boundingBox();
+  await page.mouse.move(src.x + src.width / 2, src.y + src.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(580);
+  await page.mouse.move(dest.x + dest.width / 2, dest.y + dest.height / 2, {
+    steps: 5,
+  });
+  await page.waitForTimeout(hold + 65);
+  await page.mouse.up();
+}
+try {
+  await page.goto(base);
+  await pane("Start");
+  await geometry();
+  await drag("Phone", "Messaging");
+  await click("Back");
+  assert.equal((await saved("start.v1")).tiles[0].id, "Messaging");
+  await geometry();
+  await button("Calendar").press("Space");
+  await click("Resize Calendar to medium");
+  await click("Resize Calendar to wide");
+  await click("Back");
+  await geometry();
+  await page.reload();
+  await pane("Start");
+  assert.equal(
+    (await saved("start.v1")).tiles.find((t) => t.id === "Calendar").size,
+    "wide",
+  );
+  await click("Calendar");
+  await button("Choose time").click();
+  await page.getByRole("spinbutton", { name: "Minute" }).press("ArrowDown");
+  await shot("picker");
+  await click("done");
+  await page.getByLabel("Event", { exact: true }).fill("Studio session");
+  await click("add");
+  await click("Start");
+  await button("Calendar")
+    .getByText(/Studio session/)
+    .waitFor();
+  await shot("wide");
+  await page.keyboard.press("F3");
+  await button("Unlock")
+    .getByText(/Studio session/)
+    .waitFor();
+  await shot("lock");
+  await page.mouse.move(190, 620);
+  await page.mouse.down();
+  await page.mouse.move(190, 210, { steps: 6 });
+  await page.mouse.up();
+  await button("Unlock").waitFor({ state: "hidden" });
+  await drag("Phone", "Messaging", 650);
+  await click("Folder");
+  await shot("folder");
+  await page.getByLabel("Folder name").fill("Social");
+  await click("Move Phone out of folder");
+  await click("Social");
+  await geometry();
+  console.log("Tile movement, resizing, calendar, lock and folders passed");
+  await click("Notifications");
+  await shot("center");
+  await click("ALL SETTINGS");
+  await page.getByRole("switch", { name: "Show more Tiles" }).click();
+  await click("Background 2");
+  await click("show Start");
+  await pane("Start");
+  await geometry();
+  await shot("wall");
+  await button("Weather").press("Space");
+  await click("Unpin Weather");
+  await click("all apps");
+  await click("Jump from C");
+  await click("w");
+  await button("Weather").click({ button: "right" });
+  await clickMenu("pin to Start");
+  await button("Weather").waitFor();
+  async function clickMenu(name) {
+    await page.getByRole("menuitem", { name }).click();
+  }
+  await page.route("https://geocoding-api.open-meteo.com/**", (r) =>
+    r.fulfill({
+      json: {
+        results: [{ name: "London", latitude: 51.51, longitude: -0.13 }],
+      },
+    }),
+  );
+  await page.route("https://api.open-meteo.com/**", (r) =>
+    r.fulfill({
+      json: {
+        current: { temperature_2m: 17, weather_code: 3 },
+        daily: {
+          time: ["2026-12-10", "2026-12-11"],
+          temperature_2m_max: [17, 19],
+        },
+      },
+    }),
+  );
+  await click("Weather");
+  await page.getByLabel("City").fill("London");
+  await click("find");
+  await page.getByRole("heading", { name: "London" }).waitFor();
+  await click("Start");
+  await pane("Start");
+  await button("Weather").getByText("London").waitFor();
+  await click("Social");
+  await click("Messaging");
+  await page.locator(".row").first().click();
+  await page.getByLabel("Message", { exact: true }).fill("unsent");
+  await click("Start");
+  await click("Weather");
+  await pane("Weather");
+  await page.keyboard.press("F2");
+  await shot("tasks");
+  await click("Resume Messaging");
+  assert.equal(
+    await page.getByLabel("Message", { exact: true }).inputValue(),
+    "unsent",
+  );
+  await click("Back");
+  await pane("Messaging");
+  await click("Start");
+  console.log(
+    "App list, pinning, weather fixtures, task switch and draft passed",
+  );
+  await click("Camera");
+  await click("open camera");
+  await click("capture");
+  await button("Photo 4").waitFor();
+  await page.reload();
+  await click("Photo 4");
+  await click("delete photo");
+  await pane("Photos");
+  assert.equal(await button("Photo 4").count(), 0);
+  await click("Start");
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page.context().setOffline(true);
+  await page.reload();
+  await button("Weather").getByText("London").waitFor();
+  await click("Settings");
+  await pane("Settings");
+  await page.context().setOffline(false);
+  assert.deepEqual(errors, []);
+  console.log(
+    "Camera stream, durable photo storage, deletion and offline launch passed",
+  );
+} catch (e) {
+  console.error(
+    errors,
+    (await page.locator(".device").ariaSnapshot()).slice(0, 1200),
+  );
+  await shot("failed");
+  throw e;
+} finally {
+  await browser.close();
+}

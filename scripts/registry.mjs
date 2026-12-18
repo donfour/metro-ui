@@ -20,7 +20,10 @@ const ui = await Promise.all(
               .slice(0, name.startsWith("@") ? 2 : 1)
               .join("/"),
           )
-          .filter((name) => !name.startsWith("@/") && name !== "react"),
+          .filter(
+            (name) =>
+              !name.startsWith("@/") && !["react", "react-dom"].includes(name),
+          ),
       ),
     ];
     return {

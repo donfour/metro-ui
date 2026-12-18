@@ -42,7 +42,8 @@ const pages = [
   {
     name: "overview",
     title: "Overview",
-    description: "Windows Phone components for React, built with Base UI and shadcn/ui.",
+    description:
+      "Windows Phone components for React, built with Base UI and shadcn/ui.",
   },
   {
     name: "installation",
@@ -63,6 +64,19 @@ const pages = [
   ...catalog,
 ];
 const icons: Record<string, LucideIcon> = {
+  "live-tile-grid": Grid2x2,
+  "tile-flip": PanelsTopLeft,
+  "lock-screen": AppWindow,
+  "date-time-picker": SlidersHorizontal,
+  panorama: GalleryHorizontal,
+  "progress-ring": Loader,
+  "action-center": PanelBottom,
+  "app-switcher": Layers,
+  "jump-list": ListFilter,
+  "system-tray": PanelBottom,
+  toast: RectangleHorizontal,
+  "context-menu": ListFilter,
+  "photo-viewer": PanelsTopLeft,
   overview: Grid2x2,
   installation: Download,
   theming: Palette,

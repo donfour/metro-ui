@@ -65,7 +65,9 @@ try {
   await tap("Photo 2");
   await tap("pin to Start");
   assert.equal(
-    await page.locator(".wp-tile.Photos img").getAttribute("src"),
+    await page
+      .locator(".wp-tile.Photos [aria-hidden=false] img")
+      .getAttribute("src"),
     new URL("lake.jpg", url).pathname,
   );
   await tap("Messaging");

@@ -37,6 +37,7 @@ test("the full registry contains the theme and every required package", async ()
   assert.equal(all.files.length, catalog.length);
   assert.deepEqual(all.dependencies.toSorted(), [
     "@base-ui/react",
+    "@ui-sdk/core",
     "class-variance-authority",
     "lucide-react",
   ]);
@@ -44,7 +45,8 @@ test("the full registry contains the theme and every required package", async ()
   const pkg = await json("package.json");
   for (const file of all.files) {
     for (const [, name] of file.content.matchAll(/from\s+["']([^"']+)["']/g)) {
-      if (name === "react" || name === "@/lib/utils") continue;
+      if (name === "react-dom" || name === "react" || name === "@/lib/utils")
+        continue;
       const dependency = Object.keys(pkg.dependencies).find(
         (pkgName) => name === pkgName || name.startsWith(pkgName + "/"),
       );

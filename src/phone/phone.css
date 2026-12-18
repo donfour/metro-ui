@@ -220,11 +220,11 @@ button:active {
   text-align: left;
   font-size: 4.7cqw;
 }
-.conditions div {
+.conditions > span.flex {
   display: flex;
   align-items: center;
   gap: 1.4cqw;
-  font-size: 13.5cqw;
+  font-size: 13cqw;
   font-weight: 270;
   letter-spacing: -0.055em;
   margin-top: 3.75cqw;
@@ -427,4 +427,180 @@ button:active {
 .screen .row > span:has([data-metro-label]) {
   min-width: 0;
   overflow: visible;
+}
+/* Logical shell metrics. See docs/metro-reference.md. */
+.device {
+  --edge: 5cqw;
+  --cell-gap: 2.5cqw;
+  --page-size: 14cqw;
+  overflow: hidden;
+}
+.device.light {
+  background: white;
+  color: black;
+  color-scheme: light;
+}
+.light .hardware {
+  color: white;
+}
+.light .row small {
+  color: #555;
+}
+.light .bubble,
+.light .event,
+.light .keypad button {
+  background: #eee;
+  color: black;
+}
+.light .bubble.mine,
+.light .keypad button:last-child {
+  background: var(--metro-accent);
+  color: white;
+}
+.tray {
+  height: 6.667cqw;
+  padding: 0 var(--edge);
+  font-size: 4.16cqw;
+}
+.hardware {
+  height: 13.333cqw;
+}
+.wp-start {
+  padding: var(--cell-gap) var(--edge) 0;
+}
+.wp-start .wp-tile {
+  height: 100%;
+  width: 100%;
+  aspect-ratio: auto;
+  border: 0;
+}
+.wp-tile .caption {
+  left: 2.78cqw;
+  bottom: 1.39cqw;
+  font-size: 4.32cqw;
+}
+.wp-tile .symbol svg {
+  width: 19.44cqw;
+  height: auto;
+}
+.wp-tile.small .symbol svg {
+  width: 10.18cqw;
+}
+.wp-tile.small .symbol b {
+  font-size: 6.17cqw;
+}
+.wp-tile .symbol b {
+  font-size: 12.34cqw;
+}
+.wp-tile.small.Calendar .day {
+  font-size: 10cqw;
+}
+.wp-tile .mosaic {
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+.mosaic > span {
+  min-width: 0;
+  min-height: 0;
+}
+.mosaic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.more .wp-tile .caption {
+  font-size: 2.8cqw;
+}
+.more .symbol,
+.more .conditions,
+.more .day {
+  scale: 0.65;
+}
+.more .conditions {
+  inset: -12%;
+  margin-top: 2cqw;
+}
+.more .wp-tile {
+  font-size: 2.8cqw;
+}
+.screen:has([data-editing]) .wp-start {
+  padding-top: var(--cell-gap);
+}
+.wp-start [data-tool] {
+  width: 9cqw;
+  height: 9cqw;
+  min-width: 26px;
+  min-height: 26px;
+}
+.wp-start [data-tool]:first-of-type {
+  top: -2.5cqw;
+}
+.wp-start .wp-tile {
+  touch-action: none;
+}
+.wp-start img {
+  user-select: none;
+  pointer-events: none;
+}
+.app .kicker {
+  font-size: 4.72cqw;
+}
+.app h1 {
+  font-size: var(--page-size);
+  overflow-wrap: anywhere;
+}
+.settings-extra label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6cqw;
+}
+.settings-extra .gallery {
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 4cqw;
+}
+.settings-extra .gallery button {
+  position: relative;
+}
+.settings-extra .gallery svg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background: var(--metro-accent);
+  color: white;
+}
+.folder-tray {
+  overflow: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .folder-tray {
+    animation: expand-folder 0.25s ease-out both;
+  }
+}
+@keyframes expand-folder {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.mosaic > span:first-child + span {
+  background: #e05613;
+}
+.mosaic > span:nth-child(7) {
+  background: #ff7624;
+}
+.wp-tile .mosaic .caption {
+  background: transparent;
+}
+.device [aria-label="Open apps"] .home,
+.device [aria-label="Open apps"] .app {
+  min-height: 100%;
+  background: black;
+}
+.device.light [aria-label="Open apps"] .home,
+.device.light [aria-label="Open apps"] .app {
+  background: white;
+  color: black;
 }

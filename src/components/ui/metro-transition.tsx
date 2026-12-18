@@ -120,6 +120,37 @@ function transition(
       }
       return 300;
     }
+    // The hub entrance uses a different camera and slides three independent layers.
+    const hub = surface.querySelector<HTMLElement>("[data-panorama]");
+    if (hub && arriving && !back) {
+      play(
+        hub,
+        sampled((t) => ({
+          transformOrigin: "-48% 50%",
+          transform:
+            "perspective(" +
+            1670 * unit +
+            "px) rotateY(" +
+            90 * exponential(1 - t, 2) +
+            "deg)",
+          opacity: t === 0 ? 0 : 1,
+        })),
+        460,
+        base + 35,
+      );
+      for (const layer of hub.querySelectorAll<HTMLElement>("[data-intro]")) {
+        play(
+          layer,
+          sampled((t) => ({
+            translate:
+              Number(layer.dataset.intro) * unit * exit(1 - t) + "px 0",
+          })),
+          950,
+          base + 35,
+        );
+      }
+      return base + 985;
+    }
     // Each top-level item rotates once. A plain view turns as one sheet.
     const items = Array.from(
       surface.querySelectorAll<HTMLElement>("[data-metro-item]"),

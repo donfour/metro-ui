@@ -1,0 +1,99 @@
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
+});
+const page = await browser.newPage({
+  viewport: { width: 390, height: 844 },
+  hasTouch: true,
+  isMobile: true,
+});
+const base = new URL("phone/", process.env.TEST_URL || "http://127.0.0.1:3000/")
+  .href;
+page.setDefaultTimeout(4000);
+const cdp = await page.context().newCDPSession(page);
+const btn = (name) => page.getByRole("button", { name, exact: true });
+const settled = () => page.locator(".screen > [aria-busy=false]").waitFor();
+const touch = async (type, x, y) =>
+  cdp.send("Input.dispatchTouchEvent", {
+    timestamp: Date.now() / 1000,
+    type: "touch" + type,
+    touchPoints: type === "End" ? [] : [{ x, y }],
+  });
+const sleep = (n) => page.waitForTimeout(n);
+const errors = [];
+page.on("pageerror", (e) => errors.push(e.message));
+try {
+  await page.goto(base);
+  await btn("Phone").waitFor();
+  await touch("Start", 95, 105);
+  await sleep(590);
+  await btn("Resize Phone to wide").waitFor();
+  await touch("Move", 159, 102);
+  await touch("Move", 298, 120);
+  await sleep(90);
+  await touch("End");
+  await sleep(450);
+  assert.ok(page.url().endsWith("phone/"));
+  assert.equal(
+    await page.locator("[data-cell]").first().getAttribute("data-cell"),
+    "Messaging",
+  );
+  await btn("Back").tap();
+  await sleep(125);
+  await touch("Start", 135, 15);
+  await touch("Move", 140, 180);
+  await touch("End");
+  await btn("CLEAR ALL").waitFor();
+  await btn("Back").tap();
+  await sleep(125);
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+  await btn("Music").tap();
+  await page.waitForURL("**/#Music");
+  await settled();
+  await btn("play").waitFor();
+  await touch("Start", 319, 380);
+  await touch("Move", 245, 380);
+  await touch("Move", 98, 380);
+  await touch("End");
+  await page.getByRole("heading", { name: "collection" }).waitFor();
+  await sleep(600);
+  await touch("Start", 65, 815);
+  await sleep(650);
+  await touch("End");
+  await btn("Resume Start").waitFor();
+  await btn("Close Music").tap();
+  await btn("Resume Start").tap();
+  await settled();
+  await btn("Messaging").waitFor();
+  const img = page.locator(".wp-tile.Photos [aria-hidden=false] img");
+  const src = await img.getAttribute("src");
+  await page.waitForFunction(
+    (old) =>
+      document
+        .querySelector(".wp-tile.Photos [aria-hidden=false] img")
+        ?.getAttribute("src") !== old,
+    src,
+    { timeout: 10000 },
+  );
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await sleep(80);
+  assert.equal(
+    await page
+      .locator(".wp-start")
+      .evaluate((el) => el.getAnimations({ subtree: true }).length),
+    0,
+  );
+  assert.deepEqual(errors, []);
+  console.log(
+    "Touch editing, tray gesture, panorama, held Back, close, tile cycle and reduced motion passed",
+  );
+} catch (e) {
+  console.log(
+    errors,
+    (await page.locator(".device").ariaSnapshot()).slice(0, 850),
+  );
+  throw e;
+} finally {
+  await browser.close();
+}

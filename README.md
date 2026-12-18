@@ -19,9 +19,24 @@ Visit [localhost:3000](http://localhost:3000). Try changing the accent in the to
 
 ## Try the mobile website
 
-Visit the [phone demo](https://donfour.github.io/metro-ui/phone/). Tap a tile, swipe left on Start for the app list, or use the bottom buttons for Back, Start, and Search. In Photos you can pin a different image to the wide tile. The People and Messaging views use swipeable Pivot navigation.
+Open [the local phone](http://localhost:3000/phone/) to try this branch. The GitHub Pages links above point to the last published version. See the [Metro design record](docs/metro-reference.md) for the Windows Phone 8.1 Update references, measurements and browser approximations.
 
-This is a self-contained demo with sample people, calls, messages, events and weather. No calls or messages are sent. Notes, accent and temperature preference use browser local storage. Added events, replies and selected images last for this session. The music player generates its loops with Web Audio.
+- **Start** — Hold a tile to edit. Drag and release to reorder, or pause over another tile until it highlights and release to create a folder. Open the folder to edit its name or move an app out. The corner buttons resize or unpin. Press Back to finish.
+- **Keyboard** — Focus a tile and press Space to pick it up. Use arrow keys to move, Shift + arrow to group, and Space to drop. Escape acts as Back.
+- **Apps** — Swipe left from Start, tap a letter to jump, or hold an app to pin it again. In Settings, try a six-column grid and a photo behind the tiles.
+- **Lock screen** — Add an upcoming appointment in Calendar and resize its tile to wide. Lock from Settings or press F3 to see the same appointment. Swipe up to unlock.
+- **System controls** — Pull down the status bar for Action Center. Hold Back or press F2 for recent apps. Tap a card to return, or swipe it down to close. Try switching away from an unfinished message and returning to the draft.
+- **Music** — Swipe between Panorama sections. Use the app bar's ellipsis to open a local audio file. Sample tracks use Web Audio. Playback stops when you leave Music.
+
+### Local data and offline use
+
+The demo works with sample content and no permissions. Calls, messages, notifications and system controls are simulated. The lock screen provides no device security. Message drafts and replies last for the current session.
+
+The browser saves the tile layout, preferences, notes, appointments and last forecast locally. Calendar accepts basic iCalendar files with a summary and start time. Recurring events and named time zones are unsupported. Camera capture and photo import use IndexedDB. Delete imported photos in Photos. The camera stops when you leave it.
+
+Weather sends your city search or, with permission, coordinates rounded to two decimal places to [Open-Meteo](https://open-meteo.com/). Saved locations can refresh on return to the app. Use **forget location** to clear the selection.
+
+To test offline launch, run `npm run build` followed by `npm run preview`. Open [the phone](http://localhost:3000/phone/) once while online and let the service worker finish installing. Its scope is limited to the phone path. The docs and registry stay outside that scope. Installation support depends on the browser and requires HTTPS or localhost.
 
 ![Start screen](docs/phone.png)
 
@@ -37,7 +52,15 @@ npx shadcn@latest add https://donfour.github.io/metro-ui/r/metro-transition.json
 npx shadcn@latest add https://donfour.github.io/metro-ui/r/pivot.json
 ```
 
-**All 13 components and the theme**
+**All 26 components and the theme from this branch**
+
+With the local server running, run this in your consuming app.
+
+```sh
+npx shadcn@latest add http://localhost:3000/r/metro.json
+```
+
+**Latest published bundle**
 
 ```sh
 npx shadcn@latest add https://donfour.github.io/metro-ui/r/metro.json
@@ -69,7 +92,7 @@ export function Inbox() {
 
 ## Updating existing components
 
-The interactive controls use `@base-ui/react`. The registry installs this package automatically. Reinstall the controls you use and review local edits before accepting overwrites. Existing projects can keep their current shadcn configuration.
+Form controls and dialogs use `@base-ui/react`. LiveTileGrid uses [UI SDK](https://ui-sdk.dev/docs) for pointer dragging and edge scrolling. This branch tests against `@ui-sdk/core@0.1.0-beta.26`. The registry installs each component’s dependencies automatically. Reinstall the controls you use and review local edits before accepting overwrites. Existing projects can keep their current shadcn configuration.
 
 - Use `<DialogTrigger render={<Button />}>open</DialogTrigger>` for composition. Button and DialogClose also accept `render`.
 - Pass `indeterminate` separately from the boolean `checked` prop on Checkbox.
@@ -80,19 +103,32 @@ The interactive controls use `@base-ui/react`. The registry installs this packag
 
 | Registry item | Exports |
 | --- | --- |
+| action-center | ActionCenter, Notice |
 | app-bar | AppBar, AppBarButton |
+| app-switcher | AppSwitcher |
 | button | Button, buttonVariants |
 | checkbox | Checkbox |
+| context-menu | ContextMenu |
+| date-time-picker | DateTimePicker |
 | dialog | Dialog, DialogTrigger, DialogClose, DialogContent, DialogTitle, DialogDescription |
 | input | Input |
+| jump-list | JumpList |
 | list-picker | ListPicker, ListPickerTrigger, ListPickerValue, ListPickerContent, ListPickerItem |
 | live-tile | LiveTile |
+| live-tile-grid | LiveTileGrid, layoutTiles, TileItem, TileSize |
+| lock-screen | LockScreen |
 | metro-transition | MetroTransition |
+| panorama | Panorama |
+| photo-viewer | PhotoViewer |
 | pivot | Pivot, PivotList, PivotTrigger, PivotContent |
 | progress | Progress |
+| progress-ring | ProgressRing |
 | radio-group | RadioGroup, RadioGroupItem |
 | slider | Slider |
 | switch | Switch |
+| system-tray | SystemTray |
+| tile-flip | TileFlip |
+| toast | Toast |
 
 ## Page transitions
 

@@ -394,7 +394,7 @@ export function LiveTileGrid({
               {active && (
                 <>
                   <button
-                    data-tool
+                    data-tool="unpin"
                     className="absolute -right-2 -top-2 z-10 flex size-9 items-center justify-center rounded-full border-[3px] border-white bg-black p-0 text-white"
                     aria-label={"Unpin " + label(id)}
                     onClick={() => {
@@ -406,7 +406,7 @@ export function LiveTileGrid({
                   </button>
                   {sizes.length > 1 && (
                     <button
-                      data-tool
+                      data-tool="resize"
                       className="absolute -right-2 -bottom-2 z-10 flex size-9 items-center justify-center rounded-full border-[3px] border-white bg-black p-0 text-white"
                       aria-label={"Resize " + label(id) + " to " + next}
                       onClick={() =>

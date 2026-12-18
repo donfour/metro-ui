@@ -532,8 +532,8 @@ button:active {
   min-width: 26px;
   min-height: 26px;
 }
-.wp-start [data-tool]:first-of-type {
-  top: -2.5cqw;
+.wp-start [data-tool="unpin"] {
+  top: max(-0.5rem, -2.5cqw);
 }
 .wp-start .wp-tile {
   touch-action: none;

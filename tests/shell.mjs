@@ -45,13 +45,15 @@ const geometry = async () => {
       );
   }
 };
-async function checkTileTools() {
-  const tools = page.locator("[data-cell=Calendar] [data-tool]");
+async function checkTileTools(tile) {
+  const tools = page.locator(`[data-cell="${tile}"] [data-tool]`);
+  const screen = await page.locator(".screen").boundingBox();
   assert.equal(await tools.count(), 2);
   for (const tool of await tools.all()) {
     const circle = await tool.boundingBox();
     const icon = await tool.locator("svg").boundingBox();
     const label = await tool.getAttribute("aria-label");
+    assert.ok(circle.y >= screen.y, label + " should not clip at the top");
     const dx = icon.x - circle.x + (icon.width - circle.width) / 2;
     const dy = icon.y - circle.y + (icon.height - circle.height) / 2;
     assert.ok(Math.hypot(dx, dy) < 0.5, label + " should be centered");
@@ -77,13 +79,17 @@ try {
   await click("Back");
   assert.equal((await saved("start.v1")).tiles[0].id, "Messaging");
   await geometry();
+  await page.setViewportSize({ width: 280, height: 700 });
+  await button("Messaging").press("Space");
+  await checkTileTools("Messaging");
+  await click("Back");
   // At 320px the edit circles shrink to their minimum diameter.
   await page.setViewportSize({ width: 320, height: 720 });
   await button("Calendar").press("Space");
-  await checkTileTools();
+  await checkTileTools("Calendar");
   await click("Resize Calendar to medium");
   await click("Resize Calendar to wide");
-  await checkTileTools();
+  await checkTileTools("Calendar");
   await page.setViewportSize({ width: 390, height: 844 });
   await click("Back");
   await geometry();
@@ -198,9 +204,32 @@ try {
   await pane("Photos");
   assert.equal(await button("Photo 4").count(), 0);
   await click("Start");
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  // Mark the cached document to distinguish an update from an offline launch.
+  await page.evaluate(async () => {
+    const { scope } = await navigator.serviceWorker.ready;
+    const key = (await caches.keys()).find((k) =>
+      k.startsWith("metro-phone:" + scope + ":"),
+    );
+    const cache = await caches.open(key);
+    const url = new URL("index.html", scope);
+    const doc = await cache.match(url);
+    const html = (await doc.text()).replace(
+      "<head>",
+      '<head><meta name="cached-copy">',
+    );
+    await cache.put(
+      url,
+      new Response(html, { headers: { "Content-Type": "text/html" } }),
+    );
+  });
+  await page.reload();
+  await pane("Start");
+  assert.equal(await page.locator("meta[name=cached-copy]").count(), 0);
   await page.context().setOffline(true);
   await page.reload();
+  await button("Weather").getByText("London").waitFor();
+  assert.equal(await page.locator("meta[name=cached-copy]").count(), 1);
+  await page.goto(base + "index.html?update=1");
   await button("Weather").getByText("London").waitFor();
   await click("Settings");
   await pane("Settings");

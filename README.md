@@ -1,10 +1,12 @@
 # Metro UI
 
+[Documentation](https://donfour.github.io/metro-ui/) · [Phone demo](https://donfour.github.io/metro-ui/phone/) · [Installation](https://donfour.github.io/metro-ui/#installation)
+
 A Windows Phone 8–inspired shadcn registry and interactive reference for React 19 and Tailwind CSS v4. The registry copies typed React source into your app. Customize the components in place.
 
 ![Metro UI overview in dark mode](docs/overview.png)
 
-## Run the showcase
+## Run the showcase locally
 
 Use Node 22.12+ and npm. From this directory run
 
@@ -13,11 +15,11 @@ npm ci
 npm run dev
 ```
 
-Visit [localhost:3000](http://localhost:3000). Try changing the accent in the top bar, selecting a tile to customize it, or swiping the [Pivot example](http://localhost:3000/#pivot). Search with Ctrl+K or Cmd+K. Component pages include a live example, CLI command, usage and editable implementation. The sample weather, unread counts and calendar event are illustrative.
+Visit [localhost:3000](http://localhost:3000). Try changing the accent in the top bar, selecting a tile to customize it, or swiping the [Pivot example](https://donfour.github.io/metro-ui/#pivot). Search with Ctrl+K or Cmd+K. Component pages include a live example, CLI command, usage and editable implementation. The sample weather, unread counts and calendar event are illustrative.
 
 ## Try the mobile website
 
-Visit the [phone demo](http://localhost:3000/phone/) from the same server. Tap a tile, swipe left on Start for the app list, or use the bottom buttons for Back, Start, and Search. In Photos you can pin a different image to the wide tile. The People and Messaging views use swipeable Pivot navigation.
+Visit the [phone demo](https://donfour.github.io/metro-ui/phone/). Tap a tile, swipe left on Start for the app list, or use the bottom buttons for Back, Start, and Search. In Photos you can pin a different image to the wide tile. The People and Messaging views use swipeable Pivot navigation.
 
 This is a self-contained demo with sample people, calls, messages, events and weather. No calls or messages are sent. Notes, accent and temperature preference use browser local storage. Added events, replies and selected images last for this session. The music player generates its loops with Web Audio.
 
@@ -25,25 +27,25 @@ This is a self-contained demo with sample people, calls, messages, events and we
 
 ## Install into your app
 
-Leave the Metro UI server running. In a separate React project configured with Tailwind v4, use `npx shadcn@latest init` if you don't already have a `components.json` and a `cn` helper. Then choose an installation.
+In your React project configured with Tailwind v4, use `npx shadcn@latest init` if you don't already have a `components.json` and a `cn` helper. Then choose an installation.
 
 **Individual controls**
 
 ```sh
-npx shadcn@latest add http://localhost:3000/r/live-tile.json
-npx shadcn@latest add http://localhost:3000/r/pivot.json
+npx shadcn@latest add https://donfour.github.io/metro-ui/r/live-tile.json
+npx shadcn@latest add https://donfour.github.io/metro-ui/r/pivot.json
 ```
 
 **All 12 components and the theme**
 
 ```sh
-npx shadcn@latest add http://localhost:3000/r/metro.json
+npx shadcn@latest add https://donfour.github.io/metro-ui/r/metro.json
 ```
 
 **Theme only**
 
 ```sh
-npx shadcn@latest add http://localhost:3000/r/metro-theme.json
+npx shadcn@latest add https://donfour.github.io/metro-ui/r/metro-theme.json
 ```
 
 The full install uses standard shadcn file names such as `button.tsx`. Review prompts before replacing files in an existing project. The theme changes global foreground, background, font, radius and accent variables. Individual installs use fallbacks and retain the host project's theme.
@@ -83,7 +85,7 @@ export function Inbox() {
 
 ## Styling
 
-Use the `dark` class on the HTML element to enable dark mode. The theme uses system Segoe fonts when available. The showcase includes Roboto Variable as a fallback. The [theme builder](http://localhost:3000/#theming) offers 20 Windows Phone accents and chooses a contrasting label color. Override the variables after your theme rules.
+Use the `dark` class on the HTML element to enable dark mode. The theme uses system Segoe fonts when available. The showcase includes Roboto Variable as a fallback. The [theme builder](https://donfour.github.io/metro-ui/#theming) offers 20 Windows Phone accents and chooses a contrasting label color. Override the variables after your theme rules.
 
 ```css
 :root {
@@ -92,13 +94,19 @@ Use the `dark` class on the HTML element to enable dark mode. The theme uses sys
 }
 ```
 
+## Publish GitHub Pages
+
+GitHub Pages serves the root of the `gh-pages` branch. To publish updated docs, the phone demo and the shadcn registry, run `npm ci` and `npm run deploy` from the checkout you want to publish. This builds for `/metro-ui/` and pushes only the generated site to `gh-pages` on `origin`. GitHub republishes on each push to that branch. Pushing source changes to `main` alone leaves the live site unchanged.
+
+Use `npm run build:pages` to generate `dist-pages/` without publishing.
+
 ## Development and hosting
 
 - Edit controls in `src/components/ui`, usage examples in `src/examples`, and metadata in `src/catalog.json`.
 - Run `npm run registry:build` after component changes to refresh `registry.json` and the installable files under `public/r`. Documentation loads the same source as the registry.
 - Run `npm test` for registry checks. Run `npm run build` to type-check and build the site.
 - For browser tests, start `npm run preview` after building, then run `npm run test:browser` in another terminal. Set `CHROMIUM_PATH` if Chromium isn't at `/usr/bin/chromium`. The tests use `TEST_URL` or `http://127.0.0.1:3000/`.
-- To host the registry, set `REGISTRY_URL` to your origin when building and serve `dist/` from the origin root. The CLI must be able to fetch `/r/*.json` without a browser login. You can also serve just `dist/r` from a static host and use its URLs directly.
+- To host the registry, set `REGISTRY_URL` to the public site URL. For a subdirectory, pass its base path to Vite, for example `npm run build -- --base=/metro-ui/`. Serve the contents of `dist/` at that URL. The CLI must be able to fetch `/r/*.json` without a browser login. You can also serve just `dist/r` from a static host and use its URLs directly.
 
 ## References and assets
 

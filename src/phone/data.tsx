@@ -65,7 +65,7 @@ export const friends = [
   ["Noah Kim", "1506794778202-cad84cf45f1d", "On my way", "12:45"],
 ].map(([name, id, body, time]) => ({
   name,
-  portrait: "/phone-assets/" + id + ".jpg",
+  portrait: import.meta.env.BASE_URL + "phone-assets/" + id + ".jpg",
   body,
   time,
 }));
@@ -91,7 +91,7 @@ export const mailItems = [
 export const units = (fahrenheit: boolean, c = 22) =>
   Math.round(fahrenheit ? c * 1.8 + 32 : c) + "°";
 export const initialPhotos = ["peaks", "lake", "waves"].map(
-  (name) => "/" + name + ".jpg",
+  (name) => import.meta.env.BASE_URL + name + ".jpg",
 );
 export type Screen =
   | AppName

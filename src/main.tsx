@@ -158,7 +158,12 @@ function Code({ text }: { text: string }) {
 const isPreview = location.hostname.endsWith(".preview.chatgpt.site");
 const registryOrigin = isPreview ? "http://localhost:3000" : location.origin;
 const install = (item: string) =>
-  "npx shadcn@latest add " + registryOrigin + "/r/" + item + ".json";
+  "npx shadcn@latest add " +
+  registryOrigin +
+  import.meta.env.BASE_URL +
+  "r/" +
+  item +
+  ".json";
 function Docs({ name }: { name: string }) {
   const [source, show] = useState(false);
   return (
@@ -221,9 +226,8 @@ function Install() {
       <Code text="npx shadcn@latest init" />
       <h2>2. add Metro UI</h2>
       <p>
-        Install all 12 components and the theme. Keep the registry server
-        running during installation. Check for existing components with the same
-        names before accepting replacements.
+        Install all 12 components and the theme. Check for existing components
+        with the same names before accepting replacements.
       </p>
       <Code text={install("metro")} />
       <p>
@@ -497,7 +501,10 @@ function App() {
             {page.name === "overview" ? (
               <>
                 <Start />
-                <a className="link mt-5 w-fit" href="/phone/">
+                <a
+                  className="link mt-5 w-fit"
+                  href={import.meta.env.BASE_URL + "phone/"}
+                >
                   Try the phone demo <ArrowRight size={18} />
                 </a>
                 <div className="section-title">

@@ -3,3 +3,4 @@ dist/
 public/r/
 *.log
 .env*
+dist-pages/

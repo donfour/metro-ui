@@ -14,8 +14,13 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   const tap = (name) => page.getByRole("button", { name, exact: true }).tap();
   const route = (name) => page.waitForURL("**/#" + name);
-  await page.goto(
-    new URL("/phone/", process.env.TEST_URL || "http://127.0.0.1:3000/").href,
+  const url = process.env.TEST_URL || "http://127.0.0.1:3000/";
+  await page.goto(new URL("phone/", url).href);
+  await page.locator(".mosaic img").first().waitFor();
+  await page.waitForFunction(() =>
+    Array.from(document.images).every(
+      (img) => img.complete && img.naturalWidth > 0,
+    ),
   );
   const cdp = await page.context().newCDPSession(page);
   async function swipe(y) {
@@ -57,7 +62,7 @@ try {
   await tap("pin to Start");
   assert.equal(
     await page.locator(".wp-tile.Photos img").getAttribute("src"),
-    "/lake.jpg",
+    new URL("lake.jpg", url).pathname,
   );
   await tap("Messaging");
   await page.locator(".row").first().tap();

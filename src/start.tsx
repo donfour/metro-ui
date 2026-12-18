@@ -88,7 +88,7 @@ export function Start() {
           <>
             <img
               className="absolute inset-0 size-full object-cover"
-              src={"/" + photos[photo] + ".jpg"}
+              src={import.meta.env.BASE_URL + photos[photo] + ".jpg"}
               alt=""
             />
             <span className="absolute inset-0 bg-linear-to-t from-black/50 to-40%" />
@@ -155,7 +155,7 @@ export function Start() {
                   onClick={() => setPhoto(i)}
                   className="aria-pressed:outline-2 outline-offset-2"
                 >
-                  <img alt="" src={"/" + name + ".jpg"} />
+                  <img alt="" src={import.meta.env.BASE_URL + name + ".jpg"} />
                 </button>
               ))}
             </div>

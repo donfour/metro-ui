@@ -1,7 +1,7 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry.json",
   "name": "metro-ui",
-  "homepage": "http://localhost:3000",
+  "homepage": "https://donfour.github.io/metro-ui/",
   "items": [
     {
       "name": "metro-theme",

@@ -4,7 +4,8 @@ import catalog from "../src/catalog.json" with { type: "json" };
 
 const out = "public/r";
 await mkdir(out, { recursive: true });
-const homepage = process.env.REGISTRY_URL || "http://localhost:3000";
+const homepage =
+  process.env.REGISTRY_URL || "https://donfour.github.io/metro-ui/";
 const ui = await Promise.all(
   catalog.map(async (entry) => {
     const path = "src/components/ui/" + entry.name + ".tsx";

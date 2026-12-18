@@ -21,6 +21,15 @@ try {
     );
   };
   await open("overview");
+  assert.equal(
+    await page
+      .getByRole("link", { name: "Try the phone demo" })
+      .getAttribute("href"),
+    new URL("phone/", url).pathname,
+  );
+  await page.waitForFunction(
+    () => document.querySelector(".start img")?.naturalWidth > 0,
+  );
   await role("switch").click();
   assert.equal(await role("switch").getAttribute("aria-checked"), "false");
   const thumb = role("slider");
@@ -34,7 +43,7 @@ try {
   await button("done").click();
   assert.equal(
     await page.locator(".start img").getAttribute("src"),
-    "/waves.jpg",
+    new URL("waves.jpg", url).pathname,
   );
   await button("Accent color").click();
   await button("Magenta").click();
@@ -85,6 +94,11 @@ try {
       name + " overflows",
     );
   }
+  await open("installation");
+  const bundle = new URL("r/metro.json", url);
+  assert.ok((await page.locator(".docs").innerText()).includes(bundle.href));
+  const manifest = await page.request.get(bundle.href);
+  assert.equal((await manifest.json()).files.length, catalog.length);
   assert.deepEqual(errors, []);
   console.log(
     "Desktop, mobile, theme persistence, keyboard and touch tests passed",

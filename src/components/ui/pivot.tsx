@@ -1,9 +1,10 @@
 "use client";
 import type { ComponentProps } from "react";
-import * as UI from "@radix-ui/react-tabs";
+import { Tabs as UI } from "@base-ui/react/tabs";
 import { cn } from "@/lib/utils";
-import { useRef, useState, useLayoutEffect } from "react";
+import { useRef, useState, useLayoutEffect, useImperativeHandle } from "react";
 export function Pivot({
+  ref,
   className,
   value,
   defaultValue,
@@ -13,7 +14,14 @@ export function Pivot({
   onTouchMove,
   onTouchCancel,
   ...props
-}: ComponentProps<typeof UI.Root>) {
+}: Omit<
+  ComponentProps<typeof UI.Root>,
+  "value" | "defaultValue" | "onValueChange"
+> & {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+}) {
   const start = useRef<{
     x: number;
     y: number;
@@ -21,6 +29,7 @@ export function Pivot({
     dx: number;
   } | null>(null);
   const host = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => host.current!, []);
   const last = useRef<string | undefined>(undefined);
   const swipe = useRef(0);
   const tabs = () =>
@@ -29,9 +38,10 @@ export function Pivot({
         ":scope > [role=tablist] > [role=tab]",
       ),
     );
+  // Base UI keeps the outgoing panel mounted but inert during a change.
   const panel = () =>
     host.current!.querySelector<HTMLElement>(
-      ":scope > [role=tabpanel][data-state=active]",
+      ":scope > [role=tabpanel]:not([inert])",
     );
   const canMove = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
   const slide = (el: HTMLElement, offset: number) => {
@@ -51,6 +61,11 @@ export function Pivot({
   const active = value ?? current;
   useLayoutEffect(() => {
     const headers = tabs();
+    if (active === undefined) {
+      const first = headers.find((t) => !t.hasAttribute("data-disabled"));
+      if (first) setCurrent(first.dataset.pivotValue);
+      return;
+    }
     const index = headers.findIndex((t) => t.dataset.pivotValue === active);
     const previous = headers.findIndex(
       (t) => t.dataset.pivotValue === last.current,
@@ -95,7 +110,7 @@ export function Pivot({
     if (!gesture) return;
     const content = panel();
     if (content) content.style.removeProperty("translate");
-    const enabled = tabs().filter((t) => !t.disabled);
+    const enabled = tabs().filter((t) => !t.hasAttribute("data-disabled"));
     const index = enabled.findIndex((t) => t.dataset.pivotValue === active);
     const dx = gesture.dx;
     if (
@@ -116,9 +131,14 @@ export function Pivot({
   return (
     <UI.Root
       ref={host}
-      value={value ?? current}
+      value={active ?? null}
       onValueChange={select}
-      className={cn("min-w-0 overflow-x-clip", className)}
+      className={(state) =>
+        cn(
+          "min-w-0 overflow-x-clip",
+          typeof className === "function" ? className(state) : className,
+        )
+      }
       onTouchStart={(e) => {
         onTouchStart?.(e);
         const t = e.touches[0];
@@ -172,10 +192,13 @@ export function PivotList({
 }: ComponentProps<typeof UI.List>) {
   return (
     <UI.List
-      className={cn(
-        "flex gap-5 overflow-x-auto [scrollbar-width:none]",
-        className,
-      )}
+      activateOnFocus
+      className={(state) =>
+        cn(
+          "flex gap-5 overflow-x-auto [scrollbar-width:none]",
+          typeof className === "function" ? className(state) : className,
+        )
+      }
       {...props}
     />
   );
@@ -183,17 +206,19 @@ export function PivotList({
 export function PivotTrigger({
   className,
   ...props
-}: ComponentProps<typeof UI.Trigger>) {
+}: ComponentProps<typeof UI.Tab> & { value: string }) {
   return (
-    <UI.Trigger
+    <UI.Tab
       data-pivot-value={props.value}
       onFocus={(e) =>
         e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" })
       }
-      className={cn(
-        "cursor-pointer motion-safe:transition-opacity motion-safe:duration-200 text-4xl font-light leading-tight text-nowrap opacity-55 data-[state=active]:opacity-100 hover:opacity-80 focus-visible:-outline-offset-2",
-        className,
-      )}
+      className={(state) =>
+        cn(
+          "cursor-pointer motion-safe:transition-opacity motion-safe:duration-200 text-4xl font-light leading-tight text-nowrap opacity-55 data-[active]:opacity-100 hover:opacity-80 focus-visible:-outline-offset-2",
+          typeof className === "function" ? className(state) : className,
+        )
+      }
       {...props}
     />
   );
@@ -201,8 +226,16 @@ export function PivotTrigger({
 export function PivotContent({
   className,
   ...props
-}: ComponentProps<typeof UI.Content>) {
+}: ComponentProps<typeof UI.Panel> & { value: string }) {
   return (
-    <UI.Content className={cn("mt-4 touch-pan-y", className)} {...props} />
+    <UI.Panel
+      className={(state) =>
+        cn(
+          "mt-4 touch-pan-y",
+          typeof className === "function" ? className(state) : className,
+        )
+      }
+      {...props}
+    />
   );
 }

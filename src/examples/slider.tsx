@@ -10,11 +10,7 @@ export default function Example() {
         <span>Volume</span>
         <span>{value}%</span>
       </div>
-      <Slider
-        aria-label="Volume"
-        value={[value]}
-        onValueChange={([v]) => setValue(v)}
-      />
+      <Slider aria-label="Volume" value={value} onValueChange={setValue} />
     </div>
   );
 }

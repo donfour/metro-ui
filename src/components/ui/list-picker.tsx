@@ -1,6 +1,6 @@
 "use client";
 import type { ComponentProps } from "react";
-import * as UI from "@radix-ui/react-select";
+import { Select as UI } from "@base-ui/react/select";
 import { cn } from "@/lib/utils";
 import { ChevronDown, Check } from "lucide-react";
 export const ListPicker = UI.Root;
@@ -12,10 +12,12 @@ export function ListPickerTrigger({
 }: ComponentProps<typeof UI.Trigger>) {
   return (
     <UI.Trigger
-      className={cn(
-        "flex h-10 w-full items-center justify-between border-2 px-2 cursor-pointer disabled:opacity-40",
-        className,
-      )}
+      className={(state) =>
+        cn(
+          "flex h-10 w-full items-center justify-between border-2 px-2 cursor-pointer data-[disabled]:opacity-40",
+          typeof className === "function" ? className(state) : className,
+        )
+      }
       {...props}
     >
       {children}
@@ -29,19 +31,24 @@ export function ListPickerContent({
   children,
   className,
   ...props
-}: ComponentProps<typeof UI.Content>) {
+}: ComponentProps<typeof UI.Popup>) {
   return (
     <UI.Portal>
-      <UI.Content
-        position="popper"
-        className={cn(
-          "z-[60] w-[var(--radix-select-trigger-width)] max-h-[var(--radix-select-content-available-height)] overflow-auto bg-white text-black border-2 dark:bg-neutral-900 dark:text-white",
-          className,
-        )}
-        {...props}
-      >
-        <UI.Viewport>{children}</UI.Viewport>
-      </UI.Content>
+      <UI.Positioner alignItemWithTrigger={false} className="z-[60]">
+        <UI.Popup
+          className={(state) =>
+            cn(
+              "w-[var(--anchor-width)] bg-white text-black border-2 dark:bg-neutral-900 dark:text-white",
+              typeof className === "function" ? className(state) : className,
+            )
+          }
+          {...props}
+        >
+          <UI.List className="max-h-[calc(var(--available-height)-4px)] overflow-y-auto">
+            {children}
+          </UI.List>
+        </UI.Popup>
+      </UI.Positioner>
     </UI.Portal>
   );
 }
@@ -52,10 +59,12 @@ export function ListPickerItem({
 }: ComponentProps<typeof UI.Item>) {
   return (
     <UI.Item
-      className={cn(
-        "flex justify-between cursor-pointer items-center p-2 outline-none data-[highlighted]:bg-current/15 data-[disabled]:opacity-40",
-        className,
-      )}
+      className={(state) =>
+        cn(
+          "flex justify-between cursor-pointer items-center p-2 outline-none data-[highlighted]:bg-current/15 data-[disabled]:opacity-40",
+          typeof className === "function" ? className(state) : className,
+        )
+      }
       {...props}
     >
       <UI.ItemText>{children}</UI.ItemText>

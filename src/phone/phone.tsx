@@ -325,7 +325,12 @@ function Phone() {
                 value={draft}
                 onChange={(e) => type(e.target.value)}
               />
-              <Button data-metro-item size="icon" aria-label="Send locally">
+              <Button
+                type="submit"
+                data-metro-item
+                size="icon"
+                aria-label="Send locally"
+              >
                 <Send size={18} />
               </Button>
             </form>
@@ -525,7 +530,9 @@ function Phone() {
                 value={event}
                 onChange={(e) => edit(e.target.value)}
               />
-              <Button data-metro-item>add</Button>
+              <Button type="submit" data-metro-item>
+                add
+              </Button>
             </form>
           </>
         );

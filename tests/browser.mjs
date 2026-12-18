@@ -33,9 +33,11 @@ try {
   await role("switch").click();
   assert.equal(await role("switch").getAttribute("aria-checked"), "false");
   const thumb = role("slider");
-  const pos = await thumb.boundingBox();
-  const track = await thumb.locator("../..").boundingBox();
-  assert.ok(pos.x >= track.x && pos.x < track.x + track.width);
+  const handle = thumb.locator("..");
+  const pos = await handle.boundingBox();
+  const track = await handle.locator("..").boundingBox();
+  assert.ok(Math.abs(pos.x + pos.width / 2 - track.x - track.width * 0.65) < 1);
+  assert.equal(await thumb.getAttribute("aria-label"), "Volume");
   await thumb.press("ArrowRight");
   assert.equal(await thumb.getAttribute("aria-valuenow"), "66");
   await button("Customize Photos tile").click();
@@ -54,9 +56,31 @@ try {
   await page.keyboard.press("Control+k");
   await page.getByPlaceholder("Find a component...").fill("dialog");
   await page.keyboard.press("Enter");
-  await button("open dialog").click();
+  const trigger = button("open dialog");
+  await trigger.click();
+  await page.getByRole("dialog", { name: "reset settings?" }).waitFor();
   await page.keyboard.press("Escape");
   await role("dialog").waitFor({ state: "hidden" });
+  await page.waitForFunction(
+    () => document.activeElement?.textContent === "open dialog",
+  );
+  await trigger.click();
+  await button("reset").click();
+  await role("dialog").waitFor({ state: "hidden" });
+  await page.getByText("50%", { exact: true }).waitFor();
+  await open("checkbox");
+  const checkbox = page.getByRole("checkbox", { name: "Remember me" });
+  assert.ok(await checkbox.isChecked());
+  await checkbox.press("Space");
+  assert.ok(!(await checkbox.isChecked()));
+  await page.getByText("Remember me", { exact: true }).click();
+  assert.ok(await checkbox.isChecked());
+  await open("radio-group");
+  const silent = page.getByRole("radio", { name: "silent" });
+  assert.ok(await silent.isChecked());
+  await silent.press("ArrowDown");
+  await page.getByRole("radio", { name: "vibrate", checked: true }).waitFor();
+  assert.ok(!(await silent.isChecked()));
   await open("list-picker");
   await role("combobox").click();
   await page.getByRole("option", { name: "large" }).click();
@@ -67,9 +91,13 @@ try {
   await role("tab").press("ArrowRight");
   await page.getByRole("tab", { name: "recent", selected: true }).waitFor();
   const cdp = await page.context().newCDPSession(page);
-  await role("tabpanel").evaluate((el) =>
-    Promise.all(el.getAnimations().map((a) => a.finished)),
-  );
+  await role("tabpanel").evaluate((el) => {
+    const animations = el.getAnimations();
+    if (!animations.some((a) => a.effect.getTiming().duration === 300)) {
+      throw new Error("The incoming Pivot panel should slide into view");
+    }
+    return Promise.all(animations.map((a) => a.finished));
+  });
   const panel = await role("tabpanel").boundingBox();
   for (const [type, dx] of [
     ["touchStart", 10],

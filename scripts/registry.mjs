@@ -14,6 +14,12 @@ const ui = await Promise.all(
       ...new Set(
         [...content.matchAll(/from\s+["']([^"']+)["']/g)]
           .map((match) => match[1])
+          .map((name) =>
+            name
+              .split("/")
+              .slice(0, name.startsWith("@") ? 2 : 1)
+              .join("/"),
+          )
           .filter((name) => !name.startsWith("@/") && name !== "react"),
       ),
     ];

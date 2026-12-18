@@ -19,6 +19,12 @@ test("each catalog entry installs the displayed component", async () => {
       "utf8",
     );
     assert.equal(item.files[0].content, source);
+    if (source.includes("@base-ui/react/")) {
+      assert.ok(item.dependencies.includes("@base-ui/react"), c.name);
+      assert.ok(
+        !item.dependencies.some((name) => name.startsWith("@base-ui/react/")),
+      );
+    }
     assert.ok(
       (await readFile("src/examples/" + c.name + ".tsx", "utf8")).includes(
         "@/components/ui/" + c.name,
@@ -29,15 +35,20 @@ test("each catalog entry installs the displayed component", async () => {
 test("the full registry contains the theme and every required package", async () => {
   const all = registryItemSchema.parse(await json("public/r/metro.json"));
   assert.equal(all.files.length, catalog.length);
+  assert.deepEqual(all.dependencies.toSorted(), [
+    "@base-ui/react",
+    "class-variance-authority",
+    "lucide-react",
+  ]);
   assert.equal(all.cssVars.light.radius, "0px");
   const pkg = await json("package.json");
   for (const file of all.files) {
     for (const [, name] of file.content.matchAll(/from\s+["']([^"']+)["']/g)) {
       if (name === "react" || name === "@/lib/utils") continue;
-      assert.ok(
-        pkg.dependencies[name] && all.dependencies.includes(name),
-        name,
+      const dependency = Object.keys(pkg.dependencies).find(
+        (pkgName) => name === pkgName || name.startsWith(pkgName + "/"),
       );
+      assert.ok(dependency && all.dependencies.includes(dependency), name);
     }
   }
 });

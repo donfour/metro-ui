@@ -1,5 +1,6 @@
+"use client";
 import type { ComponentProps } from "react";
-import { Slot } from "@radix-ui/react-slot";
+import { Button as BaseButton } from "@base-ui/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
@@ -26,15 +27,17 @@ export const buttonVariants = cva(
 export function Button({
   variant,
   size,
-  asChild,
   className,
   ...props
-}: ComponentProps<"button"> &
-  VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot : "button";
+}: ComponentProps<typeof BaseButton> & VariantProps<typeof buttonVariants>) {
   return (
-    <Comp
-      className={cn(buttonVariants({ variant, size }), className)}
+    <BaseButton
+      className={(state) =>
+        cn(
+          buttonVariants({ variant, size }),
+          typeof className === "function" ? className(state) : className,
+        )
+      }
       {...props}
     />
   );

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "input",
+  "title": "Input",
+  "description": "A high-contrast text field with an accent border on focus.",
+  "dependencies": [],
+  "files": [
+    {
+      "path": "src/components/ui/input.tsx",
+      "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils\";\nexport function Input({ className, ...props }: ComponentProps<\"input\">) {\n  return (\n    <input\n      className={cn(\n        \"w-full min-w-0 rounded-none h-10 border-[3px] border-transparent bg-neutral-200 dark:bg-neutral-300 px-2 text-base text-black placeholder:text-neutral-600 focus:border-[var(--metro-accent,#1ba1e2)] focus:bg-white focus:outline-none disabled:opacity-50\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

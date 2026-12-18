@@ -1,0 +1,288 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "metro-ui",
+  "homepage": "https://donfour.github.io/metro-ui/",
+  "items": [
+    {
+      "name": "metro-theme",
+      "title": "Metro theme",
+      "cssVars": {
+        "theme": {
+          "font-sans": "\"Segoe UI\", \"Segoe WP\", Arial, sans-serif"
+        },
+        "light": {
+          "background": "#ffffff",
+          "foreground": "#000000",
+          "radius": "0px",
+          "metro-accent": "#1ba1e2",
+          "metro-on-accent": "#000000"
+        },
+        "dark": {
+          "background": "#000000",
+          "foreground": "#ffffff"
+        }
+      },
+      "type": "registry:theme"
+    },
+    {
+      "name": "app-bar",
+      "title": "App Bar",
+      "description": "A row of circular actions with short labels, designed for the bottom of a view.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/app-bar.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "button",
+      "title": "Button",
+      "description": "Outlined and accent actions with a subtle press response.",
+      "dependencies": [
+        "@radix-ui/react-slot",
+        "class-variance-authority"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/button.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "checkbox",
+      "title": "Checkbox",
+      "description": "A square selection control for independent choices.",
+      "dependencies": [
+        "@radix-ui/react-checkbox",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/checkbox.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "dialog",
+      "title": "Dialog",
+      "description": "A modal message box with focus management and keyboard dismissal.",
+      "dependencies": [
+        "@radix-ui/react-dialog",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/dialog.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "input",
+      "title": "Input",
+      "description": "A high-contrast text field with an accent border on focus.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "list-picker",
+      "title": "List Picker",
+      "description": "Choose a single option from a compact, keyboard-accessible list.",
+      "dependencies": [
+        "@radix-ui/react-select",
+        "lucide-react"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/list-picker.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "live-tile",
+      "title": "Live Tile",
+      "description": "A Start screen tile with a label, count, or custom content.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/live-tile.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "pivot",
+      "title": "Pivot",
+      "description": "Switch between related views by tapping, swiping, or using arrow keys.",
+      "dependencies": [
+        "@radix-ui/react-tabs"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/pivot.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "progress",
+      "title": "Progress",
+      "description": "A thin, determinate indicator for an operation in progress.",
+      "dependencies": [],
+      "files": [
+        {
+          "path": "src/components/ui/progress.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "radio-group",
+      "title": "Radio Group",
+      "description": "A single choice from a set of visible options.",
+      "dependencies": [
+        "@radix-ui/react-radio-group"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/radio-group.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "slider",
+      "title": "Slider",
+      "description": "A continuous value control with a rectangular thumb and an accent track.",
+      "dependencies": [
+        "@radix-ui/react-slider"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/slider.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "switch",
+      "title": "Switch",
+      "description": "A two-state setting with a sliding rectangular handle.",
+      "dependencies": [
+        "@radix-ui/react-switch"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/switch.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "type": "registry:ui"
+    },
+    {
+      "name": "metro",
+      "title": "Metro UI",
+      "description": "All Metro controls and the Metro theme",
+      "dependencies": [
+        "@radix-ui/react-slot",
+        "class-variance-authority",
+        "@radix-ui/react-checkbox",
+        "lucide-react",
+        "@radix-ui/react-dialog",
+        "@radix-ui/react-select",
+        "@radix-ui/react-tabs",
+        "@radix-ui/react-radio-group",
+        "@radix-ui/react-slider",
+        "@radix-ui/react-switch"
+      ],
+      "files": [
+        {
+          "path": "src/components/ui/app-bar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/button.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/checkbox.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/dialog.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/input.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/list-picker.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/live-tile.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/pivot.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/progress.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/radio-group.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/slider.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/ui/switch.tsx",
+          "type": "registry:ui"
+        }
+      ],
+      "cssVars": {
+        "theme": {
+          "font-sans": "\"Segoe UI\", \"Segoe WP\", Arial, sans-serif"
+        },
+        "light": {
+          "background": "#ffffff",
+          "foreground": "#000000",
+          "radius": "0px",
+          "metro-accent": "#1ba1e2",
+          "metro-on-accent": "#000000"
+        },
+        "dark": {
+          "background": "#000000",
+          "foreground": "#ffffff"
+        }
+      },
+      "type": "registry:block"
+    }
+  ]
+}

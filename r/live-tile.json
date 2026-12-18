@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "live-tile",
+  "title": "Live Tile",
+  "description": "A Start screen tile with a label, count, or custom content.",
+  "dependencies": [],
+  "files": [
+    {
+      "path": "src/components/ui/live-tile.tsx",
+      "content": "import type { ComponentProps, ReactNode } from \"react\";\nimport { cn } from \"@/lib/utils\";\ntype TileProps = ComponentProps<\"button\"> & {\n  size?: \"small\" | \"medium\" | \"wide\";\n  label?: ReactNode;\n  count?: number;\n};\nexport function LiveTile({\n  size = \"medium\",\n  label,\n  count,\n  children,\n  className,\n  ...props\n}: TileProps) {\n  return (\n    <button\n      type=\"button\"\n      className={cn(\n        \"relative isolate flex w-full cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-none bg-[var(--metro-accent,#1ba1e2)] text-white hover:brightness-110 active:scale-[.96] motion-safe:transition-[filter,transform] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:pointer-events-none disabled:opacity-50\",\n        size === \"wide\" ? \"aspect-[2.05] col-span-2\" : \"aspect-square\",\n        className,\n      )}\n      {...props}\n    >\n      {children}\n      {count != null && (\n        <span className=\"text-4xl font-light tabular-nums\">{count}</span>\n      )}\n      {label && size !== \"small\" && (\n        <span className=\"absolute bottom-[.4em] left-[.7em] font-medium leading-tight\">\n          {label}\n        </span>\n      )}\n    </button>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

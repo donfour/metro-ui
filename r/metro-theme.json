@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "metro-theme",
+  "title": "Metro theme",
+  "cssVars": {
+    "theme": {
+      "font-sans": "\"Segoe UI\", \"Segoe WP\", Arial, sans-serif"
+    },
+    "light": {
+      "background": "#ffffff",
+      "foreground": "#000000",
+      "radius": "0px",
+      "metro-accent": "#1ba1e2",
+      "metro-on-accent": "#000000"
+    },
+    "dark": {
+      "background": "#000000",
+      "foreground": "#ffffff"
+    }
+  },
+  "type": "registry:theme"
+}

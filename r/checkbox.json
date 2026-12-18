@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "checkbox",
+  "title": "Checkbox",
+  "description": "A square selection control for independent choices.",
+  "dependencies": [
+    "@radix-ui/react-checkbox",
+    "lucide-react"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/checkbox.tsx",
+      "content": "\"use client\";\nimport type { ComponentProps } from \"react\";\nimport * as UI from \"@radix-ui/react-checkbox\";\nimport { cn } from \"@/lib/utils\";\nimport { Check } from \"lucide-react\";\nexport function Checkbox({\n  className,\n  ...props\n}: ComponentProps<typeof UI.Root>) {\n  return (\n    <UI.Root\n      className={cn(\n        \"grid size-6 shrink-0 place-content-center border-[2.5px] border-current cursor-pointer disabled:opacity-40 focus-visible:outline-offset-4 active:bg-[var(--metro-accent,#1ba1e2)]\",\n        className,\n      )}\n      {...props}\n    >\n      <UI.Indicator className=\"data-[state=indeterminate]:h-1 data-[state=indeterminate]:w-3 data-[state=indeterminate]:bg-current data-[state=indeterminate]:[&>svg]:hidden\">\n        <Check\n          strokeWidth={3.7}\n          size={23}\n          className=\"-translate-y-0.5 translate-x-0.5\"\n        />\n      </UI.Indicator>\n    </UI.Root>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

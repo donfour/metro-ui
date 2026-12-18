@@ -1,0 +1,17 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pivot",
+  "title": "Pivot",
+  "description": "Switch between related views by tapping, swiping, or using arrow keys.",
+  "dependencies": [
+    "@radix-ui/react-tabs"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/pivot.tsx",
+      "content": "\"use client\";\nimport type { ComponentProps } from \"react\";\nimport * as UI from \"@radix-ui/react-tabs\";\nimport { cn } from \"@/lib/utils\";\nimport { useRef, useState } from \"react\";\nexport function Pivot({\n  className,\n  value,\n  defaultValue,\n  onValueChange,\n  onTouchStart,\n  onTouchEnd,\n  ...props\n}: ComponentProps<typeof UI.Root>) {\n  const start = useRef<[number, number] | null>(null);\n  const [current, setCurrent] = useState(defaultValue);\n  const select = (next: string) => {\n    if (value === undefined) setCurrent(next);\n    onValueChange?.(next);\n  };\n  return (\n    <UI.Root\n      value={value ?? current}\n      onValueChange={select}\n      className={cn(\"min-w-0\", className)}\n      onTouchStart={(e) => {\n        onTouchStart?.(e);\n        const t = e.touches[0];\n        start.current =\n          e.touches.length === 1 &&\n          !(e.target as HTMLElement).closest(\n            \"input,textarea,select,[role=slider],[role=tablist]\",\n          )\n            ? [t.clientX, t.clientY]\n            : null;\n      }}\n      onTouchEnd={(e) => {\n        onTouchEnd?.(e);\n        if (!start.current || e.defaultPrevented) return;\n        const [x, y] = start.current;\n        start.current = null;\n        const t = e.changedTouches[0],\n          delta = t.clientX - x;\n        if (\n          Math.abs(delta) < 55 ||\n          Math.abs(delta) < Math.abs(t.clientY - y) * 1.5\n        )\n          return;\n        const tabs = Array.from(\n          e.currentTarget.querySelectorAll<HTMLButtonElement>(\n            \":scope > [role=tablist] > [role=tab]:enabled\",\n          ),\n        );\n        const i = tabs.findIndex((tab) => tab.ariaSelected === \"true\");\n        if (i >= 0 && tabs.length > 1) {\n          const tab = tabs[(i - Math.sign(delta) + tabs.length) % tabs.length];\n          const next = tab.dataset.pivotValue;\n          if (next !== undefined) select(next);\n          tab.scrollIntoView({ block: \"nearest\", inline: \"nearest\" });\n        }\n      }}\n      {...props}\n    />\n  );\n}\nexport function PivotList({\n  className,\n  ...props\n}: ComponentProps<typeof UI.List>) {\n  return (\n    <UI.List\n      className={cn(\n        \"flex gap-5 overflow-x-auto [scrollbar-width:none]\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\nexport function PivotTrigger({\n  className,\n  ...props\n}: ComponentProps<typeof UI.Trigger>) {\n  return (\n    <UI.Trigger\n      data-pivot-value={props.value}\n      onFocus={(e) =>\n        e.currentTarget.scrollIntoView({ block: \"nearest\", inline: \"nearest\" })\n      }\n      className={cn(\n        \"cursor-pointer text-4xl font-light leading-tight text-nowrap opacity-55 data-[state=active]:opacity-100 hover:opacity-80 focus-visible:-outline-offset-2\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\nexport function PivotContent({\n  className,\n  ...props\n}: ComponentProps<typeof UI.Content>) {\n  return (\n    <UI.Content className={cn(\"mt-4 touch-pan-y\", className)} {...props} />\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

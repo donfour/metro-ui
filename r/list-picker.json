@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "list-picker",
+  "title": "List Picker",
+  "description": "Choose a single option from a compact, keyboard-accessible list.",
+  "dependencies": [
+    "@radix-ui/react-select",
+    "lucide-react"
+  ],
+  "files": [
+    {
+      "path": "src/components/ui/list-picker.tsx",
+      "content": "\"use client\";\nimport type { ComponentProps } from \"react\";\nimport * as UI from \"@radix-ui/react-select\";\nimport { cn } from \"@/lib/utils\";\nimport { ChevronDown, Check } from \"lucide-react\";\nexport const ListPicker = UI.Root;\nexport const ListPickerValue = UI.Value;\nexport function ListPickerTrigger({\n  children,\n  className,\n  ...props\n}: ComponentProps<typeof UI.Trigger>) {\n  return (\n    <UI.Trigger\n      className={cn(\n        \"flex h-10 w-full items-center justify-between border-2 px-2 cursor-pointer disabled:opacity-40\",\n        className,\n      )}\n      {...props}\n    >\n      {children}\n      <UI.Icon>\n        <ChevronDown size={18} />\n      </UI.Icon>\n    </UI.Trigger>\n  );\n}\nexport function ListPickerContent({\n  children,\n  className,\n  ...props\n}: ComponentProps<typeof UI.Content>) {\n  return (\n    <UI.Portal>\n      <UI.Content\n        position=\"popper\"\n        className={cn(\n          \"z-[60] w-[var(--radix-select-trigger-width)] max-h-[var(--radix-select-content-available-height)] overflow-auto bg-white text-black border-2 dark:bg-neutral-900 dark:text-white\",\n          className,\n        )}\n        {...props}\n      >\n        <UI.Viewport>{children}</UI.Viewport>\n      </UI.Content>\n    </UI.Portal>\n  );\n}\nexport function ListPickerItem({\n  children,\n  className,\n  ...props\n}: ComponentProps<typeof UI.Item>) {\n  return (\n    <UI.Item\n      className={cn(\n        \"flex justify-between cursor-pointer items-center p-2 outline-none data-[highlighted]:bg-current/15 data-[disabled]:opacity-40\",\n        className,\n      )}\n      {...props}\n    >\n      <UI.ItemText>{children}</UI.ItemText>\n      <UI.ItemIndicator>\n        <Check size={18} />\n      </UI.ItemIndicator>\n    </UI.Item>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

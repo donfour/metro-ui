@@ -1,0 +1,15 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "app-bar",
+  "title": "App Bar",
+  "description": "A row of circular actions with short labels, designed for the bottom of a view.",
+  "dependencies": [],
+  "files": [
+    {
+      "path": "src/components/ui/app-bar.tsx",
+      "content": "import type { ComponentProps } from \"react\";\nimport { cn } from \"@/lib/utils\";\nexport function AppBar({ className, ...props }: ComponentProps<\"nav\">) {\n  return (\n    <nav\n      className={cn(\n        \"flex justify-center gap-6 bg-neutral-200 dark:bg-[#1f1f1f] p-3\",\n        className,\n      )}\n      {...props}\n    />\n  );\n}\nexport function AppBarButton({\n  label,\n  children,\n  className,\n  ...props\n}: ComponentProps<\"button\"> & { label: string }) {\n  return (\n    <button\n      type=\"button\"\n      className={cn(\n        \"flex min-w-12 flex-col items-center gap-1 text-xs cursor-pointer disabled:opacity-50\",\n        className,\n      )}\n      {...props}\n    >\n      <span className=\"grid size-10 place-items-center rounded-full border-2 border-current hover:bg-current/10 active:bg-[var(--metro-accent,#1ba1e2)]\">\n        {children}\n      </span>\n      {label}\n    </button>\n  );\n}\n",
+      "type": "registry:ui"
+    }
+  ],
+  "type": "registry:ui"
+}

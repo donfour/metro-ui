@@ -27,6 +27,8 @@ import {
   readRoute,
   go,
   friends,
+  contactIds,
+  peopleByName,
   type AppName,
 } from "./data";
 import { Home } from "./home";
@@ -451,7 +453,6 @@ function Phone() {
       </div>
     );
   }
-  const all = [0, 1, 2, 3, 4, 5];
   function screen() {
     switch (page) {
       case "Start":
@@ -538,7 +539,7 @@ function Phone() {
             </div>
             <Views
               items={{
-                history: list("Phone", all),
+                history: list("Phone", contactIds),
                 missed: list("Phone", [0]),
                 favorites: list("Phone", [0, 1, 2]),
               }}
@@ -553,7 +554,7 @@ function Phone() {
             </div>
             <Views
               items={{
-                threads: list("Messaging", all),
+                threads: list("Messaging", contactIds),
                 favorites: list("Messaging", [0, 1, 2]),
               }}
             />
@@ -567,7 +568,7 @@ function Phone() {
             </div>
             <Views
               items={{
-                all: list("People", [1, 3, 0, 5, 4, 2]),
+                all: list("People", peopleByName),
                 recent: list("People", [0, 3, 4]),
                 favorites: list("People", [0, 1, 2]),
               }}

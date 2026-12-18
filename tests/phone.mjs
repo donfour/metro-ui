@@ -48,6 +48,10 @@ try {
   await settled();
   await tap("People");
   await route("People");
+  await settled();
+  for (const name of ["Sofia Reed", "Evan Brooks"]) {
+    await page.getByText(name, { exact: true }).waitFor();
+  }
   await swipe(190);
   await page.getByRole("tab", { name: "recent", selected: true }).waitFor();
   await tap("Start");

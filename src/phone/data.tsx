@@ -56,12 +56,24 @@ export const friends = [
     "2:10",
   ],
   ["Noah Kim", "1506794778202-cad84cf45f1d", "On my way", "12:45"],
+  ["Sofia Reed", "1508214751196-bcfd4ca60f91", "Lunch on Friday?", "11:20"],
+  [
+    "Evan Brooks",
+    "1531427186611-ecfd6d936c79",
+    "See you at the trailhead.",
+    "9:15",
+  ],
 ].map(([name, id, body, time]) => ({
   name,
   portrait: import.meta.env.BASE_URL + "phone-assets/" + id + ".jpg",
   body,
   time,
 }));
+// Keep thread IDs stable while displaying the People list alphabetically.
+export const contactIds = friends.map((_, i) => i);
+export const peopleByName = [...contactIds].sort((a, b) =>
+  friends[a].name.localeCompare(friends[b].name),
+);
 export const mailItems = [
   [
     "Field Notes",

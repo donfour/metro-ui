@@ -37,6 +37,8 @@ The browser saves the tile layout, preferences, notes, appointments and last for
 
 Weather sends your city search or, with permission, coordinates rounded to two decimal places to [Open-Meteo](https://open-meteo.com/). Saved locations can refresh on return to the app. Use **forget location** to clear the selection.
 
+On iPhone, open the [phone demo](https://donfour.github.io/metro-ui/phone/) in Safari. Tap **Share → Add to Home Screen**, enable **Open as Web App** if shown, then tap **Add**. Launch Metro Phone from the new icon to hide Safari’s toolbar. The iOS status bar may remain visible.
+
 To test offline launch, run `npm run build` followed by `npm run preview`. Open [the phone](http://localhost:3000/phone/) once while online and let the service worker finish installing. Its scope is limited to the phone path. The docs and registry stay outside that scope. Installation support depends on the browser and requires HTTPS or localhost.
 
 ![Start screen](docs/phone.png)
@@ -170,6 +172,6 @@ An independent implementation informed by Microsoft's [Windows Phone design libr
 
 The showcase uses [Base UI](https://base-ui.com/react) primitives, Lucide icons, Roboto Variable via Fontsource and three [Unsplash](https://unsplash.com/license) images — [peaks](https://images.unsplash.com/photo-1506905925346-21bda4d32df4), [lake](https://images.unsplash.com/photo-1470770841072-f978cf4d019e), and [waves](https://images.unsplash.com/photo-1518837695005-2083093ee35b).
 
-The People mosaic uses six Unsplash portraits. Source images are [1](https://images.unsplash.com/photo-1494790108377-be9c29b29330), [2](https://images.unsplash.com/photo-1500648767791-00dcc994a43e), [3](https://images.unsplash.com/photo-1506794778202-cad84cf45f1d), [4](https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d), [5](https://images.unsplash.com/photo-1531123897727-8f129e1688ce), [6](https://images.unsplash.com/photo-1534528741775-53994a69daeb).
+The People mosaic uses eight Unsplash portraits. Source images are [1](https://images.unsplash.com/photo-1494790108377-be9c29b29330), [2](https://images.unsplash.com/photo-1500648767791-00dcc994a43e), [3](https://images.unsplash.com/photo-1506794778202-cad84cf45f1d), [4](https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d), [5](https://images.unsplash.com/photo-1531123897727-8f129e1688ce), [6](https://images.unsplash.com/photo-1534528741775-53994a69daeb), [7](https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91), [8](https://images.unsplash.com/photo-1531427186611-ecfd6d936c79).
 
 Weather uses local [Unsplash](https://unsplash.com/license) photographs selected by forecast. The images illustrate conditions and do not show the selected city. Sources include [clear](https://images.unsplash.com/photo-1531147646552-1eec68116469), [partly cloudy](https://images.unsplash.com/photo-1601297183305-6df142704ea2), [cloudy](https://images.unsplash.com/photo-1534088568595-a066f410bcda), [fog](https://images.unsplash.com/photo-1487621167305-5d248087c724), [rain](https://images.unsplash.com/photo-1515694346937-94d85e41e6f0), [snow](https://images.unsplash.com/photo-1491002052546-bf38f186af56), [storm](https://images.unsplash.com/photo-1429552077091-836152271555), [night](https://images.unsplash.com/photo-1475274047050-1d0c0975c63e).

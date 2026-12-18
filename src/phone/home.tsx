@@ -1,11 +1,69 @@
 import { ArrowRight, ArrowUp, ChevronUp } from "lucide-react";
-import { useState, useEffect, useRef, type ReactNode } from "react";
+import { useState, useEffect, useRef, useReducer, type ReactNode } from "react";
 import { LiveTile } from "../components/ui/live-tile";
 import { LiveTileGrid, type TileItem } from "../components/ui/live-tile-grid";
 import { weatherAppearance } from "./weather";
 import { TileFlip } from "../components/ui/tile-flip";
 import { apps, colors, friends, units, go, type AppName } from "./data";
 import { type Board, type Forecast, type Appointment, timeText } from "./model";
+
+// Flip one cell at a time. The incoming portrait must be off the tile until
+// the outgoing portrait has finished its turn and can rejoin the queue.
+function PeopleMosaic({ wide, paused }: { wide: boolean; paused: boolean }) {
+  const slots = wide ? [8, 0, 5, 6, 3, 16, 10] : [4, 0, 5, 3, 2, 7];
+  const [{ visible, waiting, active }, advance] = useReducer(
+    (state: {
+      visible: typeof friends;
+      waiting: typeof friends;
+      active: number;
+    }) => {
+      const { visible, waiting, active } = state;
+      const next = [...visible];
+      next[active] = waiting[0];
+      return {
+        visible: next,
+        waiting: [...waiting.slice(1), visible[active]],
+        active: (active + 1) % visible.length,
+      };
+    },
+    {
+      visible: friends.slice(0, slots.length),
+      waiting: friends.slice(slots.length),
+      active: 0,
+    },
+  );
+  const portrait = (person: (typeof friends)[number]) => (
+    <img
+      key={person.portrait}
+      className="size-full object-cover"
+      alt=""
+      src={person.portrait}
+    />
+  );
+  return (
+    <span
+      className="mosaic h-full"
+      style={{ gridTemplateColumns: wide ? "repeat(6,1fr)" : undefined }}
+    >
+      {Array.from({ length: wide ? 18 : 9 }, (_, i) => {
+        const slot = slots.indexOf(i);
+        if (slot < 0) return <span key={i}>{i === 1 && apps.People}</span>;
+        if (slot === active && waiting.length)
+          return (
+            <TileFlip
+              key={i}
+              kind="people"
+              paused={paused}
+              interval={[2200, 4200]}
+              frames={[portrait(visible[slot]), portrait(waiting[0])]}
+              onAdvance={advance}
+            />
+          );
+        return <span key={i}>{portrait(visible[slot])}</span>;
+      })}
+    </span>
+  );
+}
 
 export function Home({
   photos,
@@ -148,40 +206,6 @@ export function Home({
     backgroundSize: "cover",
     backgroundPosition: "center",
   };
-  function mosaic(wide: boolean) {
-    return (
-      <span
-        className="mosaic h-full"
-        style={{ gridTemplateColumns: wide ? "repeat(6,1fr)" : undefined }}
-      >
-        {Array.from({ length: wide ? 18 : 9 }, (_, i) =>
-          i === 1 ? (
-            <span key={i}>{apps.People}</span>
-          ) : i === 6 || i === 8 ? (
-            <span key={i} />
-          ) : (
-            <TileFlip
-              key={i}
-              kind="people"
-              paused={paused}
-              interval={[2200 + 2000 * i, 4200 + 2300 * i]}
-              frames={friends.map((_, j) => (
-                <img
-                  key={j}
-                  className="size-full object-cover"
-                  alt=""
-                  src={
-                    friends[(([1, 0, 4, 2, 3, 0, 0, 5, 0][i] ?? i) + j) % 6]
-                      .portrait
-                  }
-                />
-              ))}
-            />
-          ),
-        )}
-      </span>
-    );
-  }
   function preview({ id, size }: TileItem) {
     const name = id as AppName;
     return (
@@ -198,7 +222,7 @@ export function Home({
         ) : name === "Photos" ? (
           <img src={photos[0]} alt="" className="size-full object-cover" />
         ) : name === "People" && size !== "small" ? (
-          mosaic(false)
+          <PeopleMosaic wide={false} paused={paused} />
         ) : (
           apps[name]
         )}
@@ -272,7 +296,8 @@ export function Home({
           ))}
         />
       );
-    else if (name === "People" && !small) face = mosaic(wide);
+    else if (name === "People" && !small)
+      face = <PeopleMosaic key={size} wide={wide} paused={paused} />;
     else if (name === "Weather" && !small)
       face = (
         <span className="conditions">

@@ -5,11 +5,14 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 export function TileFlip({
   frames,
   paused = false,
+  onAdvance,
   kind = "flip",
   interval = [6000, 10000],
 }: {
   frames: ReactNode[];
   paused?: boolean;
+  /** Let a parent coordinate the next pair of frames across multiple cells. */
+  onAdvance?: () => void;
   kind?: "flip" | "cycle" | "people";
   interval?: [number, number];
 }) {
@@ -82,7 +85,9 @@ export function TileFlip({
             });
           });
           animations[0].onfinish = () => {
-            if (!disposed) set((n) => n + 1);
+            if (disposed) return;
+            if (onAdvance) onAdvance();
+            else set((n) => n + 1);
           };
         },
         min + Math.random() * (max - min),
@@ -107,7 +112,7 @@ export function TileFlip({
       motion.removeEventListener("change", schedule);
       document.removeEventListener("visibilitychange", schedule);
     };
-  }, [min, max, paused, kind, index, frames.length]);
+  }, [min, max, paused, kind, index, frames.length, onAdvance]);
   return (
     <span ref={root} className="relative block size-full overflow-hidden">
       {[0, 1].map((i) => (

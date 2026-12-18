@@ -190,13 +190,16 @@ button:active {
   width: 100%;
 }
 .mosaic > span {
+  position: relative;
   display: grid;
   place-items: center;
 }
 .mosaic svg {
   width: 67%;
 }
-.Photos img {
+.wp-tile.Photos img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -502,6 +505,8 @@ button:active {
   min-height: 0;
 }
 .mosaic img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;

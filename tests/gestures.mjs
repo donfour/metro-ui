@@ -26,6 +26,30 @@ page.on("pageerror", (e) => errors.push(e.message));
 try {
   await page.goto(base);
   await btn("Phone").waitFor();
+  const portraits = () =>
+    page
+      .locator(".wp-tile.People .mosaic img")
+      .evaluateAll((images) =>
+        images
+          .filter((img) => !img.closest('[aria-hidden="true"]'))
+          .map((img) => img.src),
+      );
+  const initial = await portraits();
+  assert.equal(new Set(initial).size, 6);
+  const covered = await page.locator(".wp-tile.Photos").evaluate((tile) => {
+    const bounds = tile.getBoundingClientRect();
+    const images = Array.from(tile.querySelectorAll("img"));
+    return (
+      images.length > 0 &&
+      images.every((img) => {
+        const box = img.getBoundingClientRect();
+        return ["left", "right", "top", "bottom"].every(
+          (edge) => Math.abs(box[edge] - bounds[edge]) < 0.5,
+        );
+      })
+    );
+  });
+  assert.ok(covered, "Photos should fill the tile edge to edge");
   await touch("Start", 95, 105);
   await sleep(590);
   await btn("Resize Phone to wide").waitFor();
@@ -76,6 +100,9 @@ try {
     src,
     { timeout: 10000 },
   );
+  const rotated = await portraits();
+  assert.equal(new Set(rotated).size, 6);
+  assert.ok(rotated.some((src) => !initial.includes(src)));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await sleep(80);
   assert.equal(

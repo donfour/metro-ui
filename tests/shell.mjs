@@ -45,6 +45,18 @@ const geometry = async () => {
       );
   }
 };
+async function checkTileTools() {
+  const tools = page.locator("[data-cell=Calendar] [data-tool]");
+  assert.equal(await tools.count(), 2);
+  for (const tool of await tools.all()) {
+    const circle = await tool.boundingBox();
+    const icon = await tool.locator("svg").boundingBox();
+    const label = await tool.getAttribute("aria-label");
+    const dx = icon.x - circle.x + (icon.width - circle.width) / 2;
+    const dy = icon.y - circle.y + (icon.height - circle.height) / 2;
+    assert.ok(Math.hypot(dx, dy) < 0.5, label + " should be centered");
+  }
+}
 async function drag(a, b, hold = 0) {
   const src = await button(a).boundingBox(),
     dest = await button(b).boundingBox();
@@ -65,9 +77,14 @@ try {
   await click("Back");
   assert.equal((await saved("start.v1")).tiles[0].id, "Messaging");
   await geometry();
+  // At 320px the edit circles shrink to their minimum diameter.
+  await page.setViewportSize({ width: 320, height: 720 });
   await button("Calendar").press("Space");
+  await checkTileTools();
   await click("Resize Calendar to medium");
   await click("Resize Calendar to wide");
+  await checkTileTools();
+  await page.setViewportSize({ width: 390, height: 844 });
   await click("Back");
   await geometry();
   await page.reload();

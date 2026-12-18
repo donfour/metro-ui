@@ -395,19 +395,19 @@ export function LiveTileGrid({
                 <>
                   <button
                     data-tool
-                    className="absolute -right-2 -top-2 z-10 grid size-9 place-items-center rounded-full border-[3px] border-white bg-black text-white"
+                    className="absolute -right-2 -top-2 z-10 flex size-9 items-center justify-center rounded-full border-[3px] border-white bg-black p-0 text-white"
                     aria-label={"Unpin " + label(id)}
                     onClick={() => {
                       onChange(items.filter((t) => t.id !== id));
                       stop();
                     }}
                   >
-                    <PinOff size={17} />
+                    <PinOff size="70%" />
                   </button>
                   {sizes.length > 1 && (
                     <button
                       data-tool
-                      className="absolute -right-2 -bottom-2 z-10 grid size-9 place-items-center rounded-full border-[3px] border-white bg-black text-white"
+                      className="absolute -right-2 -bottom-2 z-10 flex size-9 items-center justify-center rounded-full border-[3px] border-white bg-black p-0 text-white"
                       aria-label={"Resize " + label(id) + " to " + next}
                       onClick={() =>
                         onChange(
@@ -417,7 +417,11 @@ export function LiveTileGrid({
                         )
                       }
                     >
-                      {next === "small" ? <ArrowDownLeft /> : <ArrowUpRight />}
+                      {next === "small" ? (
+                        <ArrowDownLeft size="100%" />
+                      ) : (
+                        <ArrowUpRight size="100%" />
+                      )}
                     </button>
                   )}
                 </>

@@ -31,14 +31,7 @@ export const apps = {
 };
 export type AppName = keyof typeof apps;
 export const colors: Partial<Record<AppName, string>> = {
-  People: "#e05613",
-  Calendar: "#6a36b6",
-  Music: "#d80062",
-  Camera: "#5253bc",
-  Weather: "#007db7",
   Notes: "#843fa6",
-  Calculator: "#008e86",
-  Settings: "#535353",
   Clock: "#e76400",
 };
 export const friends = [

@@ -2,7 +2,7 @@ import { ArrowRight, ArrowUp, ChevronUp } from "lucide-react";
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { LiveTile } from "../components/ui/live-tile";
 import { LiveTileGrid, type TileItem } from "../components/ui/live-tile-grid";
-import { ConditionsIcon } from "./weather";
+import { weatherAppearance } from "./weather";
 import { TileFlip } from "../components/ui/tile-flip";
 import { apps, colors, friends, units, go, type AppName } from "./data";
 import { type Board, type Forecast, type Appointment, timeText } from "./model";
@@ -59,27 +59,40 @@ export function Home({
   useEffect(() => {
     const el = root.current!,
       pane = el.closest<HTMLElement>("[data-metro-pane]")!;
+    if (!wall) return;
+    // Crop one continuous photo to the screen, including the parallax travel.
+    const image = new Image();
     function scroll() {
-      if (!wall) return;
+      if (!image.naturalWidth) return;
       const parent = pane.getBoundingClientRect();
+      const extra = parent.width / 3;
+      const height = parent.height + extra;
+      const scale = Math.max(
+        parent.width / image.naturalWidth,
+        height / image.naturalHeight,
+      );
+      const width = image.naturalWidth * scale;
+      const fullHeight = image.naturalHeight * scale;
+      const travel =
+        (pane.scrollTop / Math.max(1, pane.scrollHeight - pane.clientHeight)) *
+        extra;
+      const left = parent.left + (parent.width - width) / 2;
+      const top = parent.top + (height - fullHeight) / 2 - travel;
       el.querySelectorAll<HTMLElement>("[data-wall]").forEach((t) => {
         const r = t.getBoundingClientRect();
-        t.style.backgroundSize =
-          parent.width + "px " + (parent.height + parent.width / 3) + "px";
-        const travel =
-          ((pane.scrollTop /
-            Math.max(1, pane.scrollHeight - pane.clientHeight)) *
-            parent.width) /
-          3;
+        t.style.backgroundSize = width + "px " + fullHeight + "px";
         t.style.backgroundPosition =
-          parent.left - r.left + "px " + (parent.top - r.top - travel) + "px";
+          left - r.left + "px " + (top - r.top) + "px";
       });
     }
+    image.onload = scroll;
+    image.src = wall;
     const observer = new ResizeObserver(scroll);
     observer.observe(el);
     scroll();
     pane.addEventListener("scroll", scroll);
     return () => {
+      image.onload = null;
       observer.disconnect();
       pane.removeEventListener("scroll", scroll);
     };
@@ -129,6 +142,69 @@ export function Home({
       groups,
     });
   }
+  const { Icon: WeatherIcon, photo } = weatherAppearance(weather);
+  const weatherStyle = {
+    backgroundImage: `linear-gradient(#0009, #0006 55%, #0009), url("${import.meta.env.BASE_URL}phone-assets/sky-${photo}.webp")`,
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+  };
+  function mosaic(wide: boolean) {
+    return (
+      <span
+        className="mosaic h-full"
+        style={{ gridTemplateColumns: wide ? "repeat(6,1fr)" : undefined }}
+      >
+        {Array.from({ length: wide ? 18 : 9 }, (_, i) =>
+          i === 1 ? (
+            <span key={i}>{apps.People}</span>
+          ) : i === 6 || i === 8 ? (
+            <span key={i} />
+          ) : (
+            <TileFlip
+              key={i}
+              kind="people"
+              paused={paused}
+              interval={[2200 + 2000 * i, 4200 + 2300 * i]}
+              frames={friends.map((_, j) => (
+                <img
+                  key={j}
+                  className="size-full object-cover"
+                  alt=""
+                  src={
+                    friends[(([1, 0, 4, 2, 3, 0, 0, 5, 0][i] ?? i) + j) % 6]
+                      .portrait
+                  }
+                />
+              ))}
+            />
+          ),
+        )}
+      </span>
+    );
+  }
+  function preview({ id, size }: TileItem) {
+    const name = id as AppName;
+    return (
+      <span
+        key={id}
+        data-preview={id}
+        className="aspect-square grid place-items-center overflow-hidden [&>svg]:size-4/5"
+        style={
+          name === "Weather" ? weatherStyle : { backgroundColor: colors[name] }
+        }
+      >
+        {name === "Weather" ? (
+          <WeatherIcon />
+        ) : name === "Photos" ? (
+          <img src={photos[0]} alt="" className="size-full object-cover" />
+        ) : name === "People" && size !== "small" ? (
+          mosaic(false)
+        ) : (
+          apps[name]
+        )}
+      </span>
+    );
+  }
   function display(item: TileItem) {
     const { id, size } = item,
       name = id as AppName,
@@ -136,10 +212,14 @@ export function Home({
     const count = counts[name] || 0,
       small = size === "small",
       wide = size === "wide";
-    const accent = wall && !["Photos", "People"].includes(name);
+    const useWall =
+      !!wall &&
+      name !== "Weather" &&
+      name !== "Photos" &&
+      (name !== "People" || small);
     const icon = (
       <span className="symbol">
-        {apps[name]}
+        {name === "Weather" ? <WeatherIcon /> : apps[name]}
         {count > 0 && <b>{count}</b>}
       </span>
     );
@@ -157,18 +237,8 @@ export function Home({
         expanded === id ? (
           <ChevronUp size="40%" />
         ) : (
-          <span className="grid grid-cols-3 gap-1 w-4/5">
-            {folder.tiles.slice(0, 9).map((t) => (
-              <span
-                key={t.id}
-                className="aspect-square grid place-items-center [&>svg]:size-4/5"
-                style={{
-                  background: colors[t.id as AppName] ?? "var(--metro-accent)",
-                }}
-              >
-                {apps[t.id as AppName]}
-              </span>
-            ))}
+          <span className="grid grid-cols-3 gap-1 aspect-square h-4/5 content-center">
+            {folder.tiles.slice(0, 9).map(preview)}
           </span>
         );
     else if (name === "Calendar") {
@@ -188,8 +258,10 @@ export function Home({
         ) : (
           day
         );
-    } else if (name === "Photos" && !small)
-      face = (
+    } else if (name === "Photos")
+      face = small ? (
+        <img src={photos[0]} alt="" />
+      ) : (
         <TileFlip
           key={photos[0]}
           paused={paused}
@@ -200,45 +272,13 @@ export function Home({
           ))}
         />
       );
-    else if (name === "People" && !small)
-      face = (
-        <span
-          className="mosaic h-full"
-          style={{ gridTemplateColumns: wide ? "repeat(6,1fr)" : undefined }}
-        >
-          {Array.from({ length: wide ? 18 : 9 }, (_, i) =>
-            i === 1 ? (
-              <span key={i}>{apps.People}</span>
-            ) : i === 6 || i === 8 ? (
-              <span key={i} />
-            ) : (
-              <TileFlip
-                key={i}
-                kind="people"
-                paused={paused}
-                interval={[2200 + 2000 * i, 4200 + 2300 * i]}
-                frames={friends.map((_, j) => (
-                  <img
-                    key={j}
-                    className="size-full object-cover"
-                    alt=""
-                    src={
-                      friends[(([1, 0, 4, 2, 3, 0, 0, 5, 0][i] ?? i) + j) % 6]
-                        .portrait
-                    }
-                  />
-                ))}
-              />
-            ),
-          )}
-        </span>
-      );
+    else if (name === "People" && !small) face = mosaic(wide);
     else if (name === "Weather" && !small)
       face = (
         <span className="conditions">
           <span className="block truncate">{weather.city}</span>
           <span className="flex items-center">
-            <ConditionsIcon summary={weather.summary} />
+            <WeatherIcon />
             {units(fahrenheit, weather.temp)}
           </span>
         </span>
@@ -250,13 +290,17 @@ export function Home({
       <LiveTile
         aria-label={folder?.title ?? name}
         size={size}
-        data-wall={accent || undefined}
-        style={{
-          backgroundColor: colors[name],
-          backgroundImage: accent
-            ? 'linear-gradient(#0003,#0003),url("' + wall + '")'
-            : undefined,
-        }}
+        data-wall={useWall || undefined}
+        style={
+          name === "Weather"
+            ? weatherStyle
+            : {
+                backgroundColor: colors[name],
+                backgroundImage: useWall
+                  ? 'linear-gradient(#0005,#0005),url("' + wall + '")'
+                  : undefined,
+              }
+        }
         className={"wp-tile " + size + " " + (folder ? "folder" : name)}
         onClick={() => {
           if (folder) {

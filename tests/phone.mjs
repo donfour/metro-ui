@@ -55,12 +55,24 @@ try {
   await tap("Magenta");
   await tap("show Start");
   await settled();
-  assert.equal(
-    await page
-      .locator(".wp-tile.Phone")
-      .evaluate((el) => getComputedStyle(el).backgroundColor),
-    "rgb(216, 0, 115)",
-  );
+  for (const name of [
+    "Phone",
+    "Calendar",
+    "Music",
+    "Camera",
+    "Settings",
+    "Calculator",
+    "People",
+    "People .mosaic",
+  ]) {
+    assert.equal(
+      await page
+        .locator(".wp-tile." + name)
+        .evaluate((el) => getComputedStyle(el).backgroundColor),
+      "rgb(216, 0, 115)",
+      name + " should follow the selected accent",
+    );
+  }
   await tap("Photos");
   await tap("Photo 2");
   await tap("pin to Start");

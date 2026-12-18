@@ -7,33 +7,31 @@ import {
   CloudLightning,
   Cloud,
   Sun,
+  Moon,
+  CloudMoon,
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { ProgressRing } from "../components/ui/progress-ring";
 import { sample, type Forecast } from "./model";
 import { units } from "./data";
-export function ConditionsIcon({
-  summary,
-  size,
-}: {
-  summary: string;
-  size?: number;
-}) {
-  const Icon =
-    (
-      {
-        Clear: Sun,
-        Cloudy: Cloud,
-        Rain: CloudRain,
-        Showers: CloudRain,
-        Snow: CloudSnow,
-        Thunderstorms: CloudLightning,
-        Fog: CloudFog,
-      } as Record<string, typeof Sun>
-    )[summary] ?? CloudSun;
-  return <Icon size={size} />;
+const conditions = {
+  Clear: { Icon: Sun, photo: "clear" },
+  "Partly cloudy": { Icon: CloudSun, photo: "partly-cloudy" },
+  Cloudy: { Icon: Cloud, photo: "cloudy" },
+  Fog: { Icon: CloudFog, photo: "fog" },
+  Rain: { Icon: CloudRain, photo: "rain" },
+  Showers: { Icon: CloudRain, photo: "rain" },
+  Snow: { Icon: CloudSnow, photo: "snow" },
+  Thunderstorms: { Icon: CloudLightning, photo: "storm" },
+} satisfies Record<Forecast["summary"], { Icon: typeof Sun; photo: string }>;
+
+export function weatherAppearance({ summary, isDay }: Forecast) {
+  if (isDay === false && (summary === "Clear" || summary === "Partly cloudy"))
+    return { Icon: summary === "Clear" ? Moon : CloudMoon, photo: "night" };
+  return conditions[summary] ?? conditions["Partly cloudy"];
 }
+
 async function request(url: string) {
   const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
   if (!response.ok) throw Error("Weather service unavailable.");
@@ -48,7 +46,7 @@ export async function forecast(
       coords[0] +
       "&longitude=" +
       coords[1] +
-      "&current=temperature_2m,weather_code&daily=temperature_2m_max&timezone=auto&forecast_days=5",
+      "&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max&timezone=auto&forecast_days=5",
   );
   const code = data.current.weather_code;
   const summary =
@@ -72,6 +70,7 @@ export async function forecast(
     coords,
     updated: Date.now(),
     temp: data.current.temperature_2m,
+    isDay: data.current.is_day !== 0,
     summary,
     days: data.daily.time.slice(1).map((s: string, i: number) => ({
       date: new Date(s + "T12:00").toLocaleDateString("en-US", {
@@ -92,6 +91,7 @@ export function Weather({
   f: boolean;
   convert: (v: boolean) => void;
 }) {
+  const { Icon } = weatherAppearance(data);
   const [query, set] = useState(""),
     [loading, busy] = useState(false),
     [problem, fail] = useState("");
@@ -154,7 +154,7 @@ export function Weather({
       </div>
       <h1 data-metro-item>{data.city}</h1>
       <div data-metro-item className="big flex gap-4 items-center">
-        <ConditionsIcon summary={data.summary} size={75} />
+        <Icon size={75} />
         {units(f, data.temp)}
       </div>
       <span data-metro-item className="block">

@@ -184,6 +184,7 @@ button:active {
   letter-spacing: 0;
 }
 .mosaic {
+  background: var(--metro-accent);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   width: 100%;
@@ -194,9 +195,6 @@ button:active {
 }
 .mosaic svg {
   width: 67%;
-}
-.mosaic span:last-child {
-  background: #ff7624;
 }
 .Photos img {
   width: 100%;
@@ -301,6 +299,7 @@ button:active {
   flex: none;
 }
 .row i {
+  color: white;
   background: var(--metro-accent);
 }
 .row i svg {
@@ -584,15 +583,6 @@ button:active {
   to {
     clip-path: inset(0);
   }
-}
-.mosaic > span:first-child + span {
-  background: #e05613;
-}
-.mosaic > span:nth-child(7) {
-  background: #ff7624;
-}
-.wp-tile .mosaic .caption {
-  background: transparent;
 }
 .device [aria-label="Open apps"] .home,
 .device [aria-label="Open apps"] .app {

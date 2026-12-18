@@ -58,7 +58,16 @@ export const startBoard: Board = {
 export type Forecast = {
   city: string;
   temp: number;
-  summary: string;
+  summary:
+    | "Clear"
+    | "Partly cloudy"
+    | "Cloudy"
+    | "Fog"
+    | "Rain"
+    | "Showers"
+    | "Snow"
+    | "Thunderstorms";
+  isDay?: boolean;
   days: { date: string; temp: number }[];
   updated?: number;
   coords?: number[];

@@ -132,15 +132,37 @@ try {
   await click("Notifications");
   await shot("center");
   await click("ALL SETTINGS");
+  await click("Red");
   await page.getByRole("switch", { name: "Show more Tiles" }).click();
   await click("Background 2");
   await click("show Start");
   await pane("Start");
   await geometry();
   await shot("wall");
+  const background = (tile) =>
+    tile.evaluate((el) => getComputedStyle(el).backgroundImage);
+  assert.match(await background(button("Calendar")), /lake.jpg/);
+  assert.match(await background(button("Weather")), /sky-partly-cloudy.webp/);
   await button("Weather").press("Space");
   await click("Unpin Weather");
   await click("all apps");
+  for (const app of [
+    "Weather",
+    "Calculator",
+    "Calendar",
+    "Music",
+    "People",
+    "Settings",
+    "Camera",
+  ]) {
+    assert.equal(
+      await button(app)
+        .locator("i")
+        .evaluate((el) => getComputedStyle(el).backgroundColor),
+      "rgb(229, 20, 0)",
+      app,
+    );
+  }
   await click("Jump from C");
   await click("w");
   await button("Weather").click({ button: "right" });
@@ -174,6 +196,7 @@ try {
   await click("Start");
   await pane("Start");
   await button("Weather").getByText("London").waitFor();
+  assert.match(await background(button("Weather")), /sky-cloudy.webp/);
   await click("Social");
   await click("Messaging");
   await page.locator(".row").first().click();
@@ -233,6 +256,22 @@ try {
   await button("Weather").getByText("London").waitFor();
   await click("Settings");
   await pane("Settings");
+  await click("remove background");
+  await click("show Start");
+  await pane("Start");
+  await button("Weather").press("Space");
+  await button("Weather").press("Shift+ArrowUp");
+  const preview = page.locator('[data-preview="Weather"]');
+  await preview.waitFor();
+  const folderSky = await background(preview);
+  assert.match(folderSky, /sky-cloudy.webp/);
+  await preview.evaluate(async (el) => {
+    const img = new Image();
+    img.src = getComputedStyle(el).backgroundImage.match(/url\("([^"]+)"\)/)[1];
+    await img.decode();
+  });
+  await preview.click();
+  assert.equal(await background(button("Weather")), folderSky);
   await page.context().setOffline(false);
   assert.deepEqual(errors, []);
   console.log(

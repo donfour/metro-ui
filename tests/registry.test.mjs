@@ -4,6 +4,19 @@ import { readFile } from "node:fs/promises";
 import { registrySchema, registryItemSchema } from "shadcn/schema";
 const json = async (path) => JSON.parse(await readFile(path, "utf8"));
 const catalog = await json("src/catalog.json");
+const pkg = await json("package.json");
+const core = "@ui-sdk/core@" + pkg.dependencies["@ui-sdk/core"];
+const react = "@ui-sdk/react@" + pkg.dependencies["@ui-sdk/react"];
+const controls = {
+  button: "button",
+  checkbox: "checkbox",
+  dialog: "dialog",
+  "list-picker": "select",
+  pivot: "tabs",
+  "radio-group": "radio",
+  slider: "slider",
+  switch: "switch",
+};
 test("each catalog entry installs the displayed component", async () => {
   const registry = registrySchema.parse(await json("public/r/registry.json"));
   assert.deepEqual(
@@ -19,12 +32,14 @@ test("each catalog entry installs the displayed component", async () => {
       "utf8",
     );
     assert.equal(item.files[0].content, source);
-    if (source.includes("@base-ui/react/")) {
-      assert.ok(item.dependencies.includes("@base-ui/react"), c.name);
-      assert.ok(
-        !item.dependencies.some((name) => name.startsWith("@base-ui/react/")),
-      );
-    }
+    const control = controls[c.name];
+    if (control)
+      assert.ok(source.includes('"@ui-sdk/react/' + control + '"'), c.name);
+    assert.deepEqual(
+      item.dependencies.filter((d) => d.startsWith("@ui-sdk/")).sort(),
+      control ? [core, react] : c.name === "live-tile-grid" ? [core] : [],
+      c.name,
+    );
     assert.ok(
       (await readFile("src/examples/" + c.name + ".tsx", "utf8")).includes(
         "@/components/ui/" + c.name,
@@ -36,13 +51,13 @@ test("the full registry contains the theme and every required package", async ()
   const all = registryItemSchema.parse(await json("public/r/metro.json"));
   assert.equal(all.files.length, catalog.length);
   assert.deepEqual(all.dependencies.toSorted(), [
-    "@base-ui/react",
-    "@ui-sdk/core",
+    core,
+    react,
     "class-variance-authority",
     "lucide-react",
   ]);
   assert.equal(all.cssVars.light.radius, "0px");
-  const pkg = await json("package.json");
+
   for (const file of all.files) {
     for (const [, name] of file.content.matchAll(/from\s+["']([^"']+)["']/g)) {
       if (name === "react-dom" || name === "react" || name === "@/lib/utils")
@@ -50,7 +65,15 @@ test("the full registry contains the theme and every required package", async ()
       const dependency = Object.keys(pkg.dependencies).find(
         (pkgName) => name === pkgName || name.startsWith(pkgName + "/"),
       );
-      assert.ok(dependency && all.dependencies.includes(dependency), name);
+      assert.ok(
+        dependency &&
+          all.dependencies.some(
+            (d) =>
+              d === dependency ||
+              d === dependency + "@" + pkg.dependencies[dependency],
+          ),
+        name,
+      );
     }
   }
 });

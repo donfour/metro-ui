@@ -43,7 +43,7 @@ const pages = [
     name: "overview",
     title: "Overview",
     description:
-      "Windows Phone components for React, built with Base UI and shadcn/ui.",
+      "Windows Phone components for React, built with UI SDK and shadcn/ui.",
   },
   {
     name: "installation",
@@ -258,8 +258,9 @@ function Install() {
     <div className="docs">
       <h2>1. set up shadcn/ui</h2>
       <p>
-        In a React project with Tailwind v4, initialize shadcn if you haven't
-        already. Choose Base UI when prompted for a component library.
+        In a React 19 project with Tailwind v4, initialize shadcn if you haven't
+        already. The registry installs UI SDK React and Core for the controls
+        that use them.
       </p>
       <Code text="npx shadcn@latest init" />
       <h2>2. add Metro UI</h2>

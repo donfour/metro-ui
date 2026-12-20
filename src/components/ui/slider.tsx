@@ -1,20 +1,45 @@
 "use client";
-import { Slider as UI } from "@base-ui/react/slider";
+import type { ComponentProps } from "react";
+import {
+  Slider as SDKSlider,
+  SliderControl,
+  SliderIndicator,
+  SliderTrack,
+  SliderThumb,
+} from "@ui-sdk/react/slider";
 import { cn } from "@/lib/utils";
 
-export function Slider<Value extends number | readonly number[] = number>({
+type SliderValue = number | readonly number[];
+type Mutable<T> = T extends readonly number[] ? [...T] : T;
+type Props<Value extends SliderValue> = ComponentProps<
+  typeof SDKSlider<Mutable<Value>>
+>;
+
+// UI SDK takes mutable arrays. Keep readonly ranges valid for Metro callers.
+function sliderValue<T extends SliderValue | undefined>(value: T): Mutable<T> {
+  return (Array.isArray(value) ? [...value] : value) as Mutable<T>;
+}
+
+export function Slider<Value extends SliderValue = number>({
+  onValueCommitted,
+  onValueCommit,
   className,
   "aria-label": label,
   "aria-labelledby": labelledBy,
   defaultValue,
   value,
   ...props
-}: UI.Root.Props<Value> & { ref?: React.Ref<HTMLDivElement> }) {
+}: Omit<Props<Value>, "value" | "defaultValue"> & {
+  value?: Value;
+  defaultValue?: Value;
+  onValueCommitted?: Props<Value>["onValueCommit"];
+}) {
   const values = value ?? defaultValue;
   return (
-    <UI.Root<Value>
-      defaultValue={defaultValue}
-      value={value}
+    <SDKSlider<Mutable<Value>>
+      onValueCommit={onValueCommit ?? onValueCommitted}
+      defaultValue={sliderValue(defaultValue)}
+      value={sliderValue(value)}
       className={(state) =>
         cn(
           "w-full h-10 data-[disabled]:opacity-40 data-[orientation=vertical]:w-10 data-[orientation=vertical]:h-40",
@@ -23,13 +48,13 @@ export function Slider<Value extends number | readonly number[] = number>({
       }
       {...props}
     >
-      <UI.Control className="flex h-full w-full cursor-pointer touch-none select-none items-center justify-center">
-        <UI.Track className="relative h-2 w-full bg-current/25 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2">
-          <UI.Indicator className="bg-[var(--metro-accent,#1ba1e2)]" />
+      <SliderControl className="flex h-full w-full cursor-pointer touch-none select-none items-center justify-center">
+        <SliderTrack className="relative h-2 w-full bg-current/25 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2">
+          <SliderIndicator className="bg-[var(--metro-accent,#1ba1e2)]" />
           {Array.from(
             { length: Array.isArray(values) ? values.length : 1 },
             (_, i) => (
-              <UI.Thumb
+              <SliderThumb
                 key={i}
                 index={i}
                 aria-label={label}
@@ -38,8 +63,8 @@ export function Slider<Value extends number | readonly number[] = number>({
               />
             ),
           )}
-        </UI.Track>
-      </UI.Control>
-    </UI.Root>
+        </SliderTrack>
+      </SliderControl>
+    </SDKSlider>
   );
 }

@@ -2,7 +2,7 @@
 
 [Documentation](https://donfour.github.io/metro-ui/) · [Phone demo](https://donfour.github.io/metro-ui/phone/) · [Installation](https://donfour.github.io/metro-ui/#installation)
 
-A Windows Phone 8–inspired shadcn registry and interactive reference for React 19, Base UI and Tailwind CSS v4. The registry copies typed React source into your app. Customize the components in place.
+A Windows Phone 8–inspired shadcn registry and interactive reference for React 19, UI SDK and Tailwind CSS v4. The registry copies typed React source into your app. Customize the components in place.
 
 ![Metro UI overview in dark mode](docs/overview.png)
 
@@ -95,12 +95,14 @@ export function Inbox() {
 
 ## Updating existing components
 
-Form controls and dialogs use `@base-ui/react`. LiveTileGrid uses [UI SDK](https://ui-sdk.dev/docs) for pointer dragging and edge scrolling. This branch tests against `@ui-sdk/core@0.1.0-beta.26`. The registry installs each component’s dependencies automatically. Reinstall the controls you use and review local edits before accepting overwrites. Existing projects can keep their current shadcn configuration.
+Button, Checkbox, Dialog, ListPicker, Pivot, RadioGroup, Slider and Switch use [UI SDK React](https://ui-sdk.dev/docs/react). LiveTileGrid uses UI SDK Core for dragging and edge scrolling. The registry requests version `0.1.0-beta.26` of both packages for React controls and only Core for the grid. Use React and React DOM 19 or newer, with `@types/react` 19.2.10 or newer for TypeScript.
+
+Existing projects can keep their shadcn configuration. Reinstall the controls you use and review local edits before accepting overwrites. Remove the previous primitive dependency only after checking for imports in your other components. For code using library-specific props or event details, check the corresponding UI SDK API.
 
 - Use `<DialogTrigger render={<Button />}>open</DialogTrigger>` for composition. Button and DialogClose also accept `render`.
 - Pass `indeterminate` separately from the boolean `checked` prop on Checkbox.
-- Use `onValueCommitted` for Slider commit events. A single value can be a number. Arrays still work for single and range sliders.
-- Update custom CSS to target `data-checked`, `data-active` and `data-disabled` where applicable.
+- Slider accepts `onValueCommit` and the existing `onValueCommitted` alias. A single value can be a number. Arrays still work for single and range sliders.
+- Use `data-checked`, `data-selected` and `data-disabled` for state styles. Pivot triggers also retain `data-active`.
 
 ## Components
 
@@ -170,7 +172,7 @@ Use `npm run build:pages` to generate `dist-pages/` without publishing.
 
 An independent implementation informed by Microsoft's [Windows Phone design library](https://learn.microsoft.com/en-us/previous-versions/windows/apps/hh202915%28v=vs.105%29) and the [metroweb design reference](https://wp8.vercel.app/design). No Microsoft font binaries or original PSDs are bundled. Windows and Windows Phone are Microsoft trademarks.
 
-The showcase uses [Base UI](https://base-ui.com/react) primitives, Lucide icons, Roboto Variable via Fontsource and three [Unsplash](https://unsplash.com/license) images — [peaks](https://images.unsplash.com/photo-1506905925346-21bda4d32df4), [lake](https://images.unsplash.com/photo-1470770841072-f978cf4d019e), and [waves](https://images.unsplash.com/photo-1518837695005-2083093ee35b).
+The showcase uses [UI SDK](https://ui-sdk.dev/) primitives, Lucide icons, Roboto Variable via Fontsource and three [Unsplash](https://unsplash.com/license) images — [peaks](https://images.unsplash.com/photo-1506905925346-21bda4d32df4), [lake](https://images.unsplash.com/photo-1470770841072-f978cf4d019e), and [waves](https://images.unsplash.com/photo-1518837695005-2083093ee35b).
 
 The People mosaic uses eight Unsplash portraits. Source images are [1](https://images.unsplash.com/photo-1494790108377-be9c29b29330), [2](https://images.unsplash.com/photo-1500648767791-00dcc994a43e), [3](https://images.unsplash.com/photo-1506794778202-cad84cf45f1d), [4](https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d), [5](https://images.unsplash.com/photo-1531123897727-8f129e1688ce), [6](https://images.unsplash.com/photo-1534528741775-53994a69daeb), [7](https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91), [8](https://images.unsplash.com/photo-1531427186611-ecfd6d936c79).
 

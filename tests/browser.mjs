@@ -40,7 +40,8 @@ try {
   assert.ok(Math.abs(pos.x + pos.width / 2 - track.x - track.width * 0.65) < 1);
   assert.equal(await thumb.getAttribute("aria-label"), "Volume");
   await thumb.press("ArrowRight");
-  assert.equal(await thumb.getAttribute("aria-valuenow"), "66");
+  assert.equal(await thumb.inputValue(), "66");
+  await page.getByText("66%", { exact: true }).first().waitFor();
   await button("Customize Photos tile").click();
   await button("waves").click();
   await button("done").click();
@@ -69,6 +70,9 @@ try {
   await button("reset").click();
   await role("dialog").waitFor({ state: "hidden" });
   await page.getByText("50%", { exact: true }).waitFor();
+  await open("button");
+  await button("save").press("Enter");
+  await button("saved").waitFor();
   await open("checkbox");
   const checkbox = page.getByRole("checkbox", { name: "Remember me" });
   assert.ok(await checkbox.isChecked());
@@ -86,12 +90,22 @@ try {
   await role("combobox").click();
   await page.getByRole("option", { name: "large" }).click();
   assert.equal(await role("combobox").innerText(), "large");
+  await role("combobox").press("Enter");
+  await page.getByRole("listbox").waitFor();
+  await page.keyboard.press("ArrowUp");
+  await page.keyboard.press("Enter");
+  await page.getByRole("listbox").waitFor({ state: "hidden" });
+  assert.equal(await role("combobox").innerText(), "normal");
   await page.setViewportSize({ width: 375, height: 812 });
   await button("Open navigation").click();
   await page.getByRole("link", { name: "Pivot", exact: true }).click();
   await role("tab").press("ArrowRight");
   await page.getByRole("tab", { name: "recent", selected: true }).waitFor();
   const cdp = await page.context().newCDPSession(page);
+  assert.equal(
+    await page.locator('[role="tab"][data-active]').innerText(),
+    "recent",
+  );
   await role("tabpanel").evaluate((el) => {
     const animations = el.getAnimations();
     if (!animations.some((a) => a.effect.getTiming().duration === 300)) {

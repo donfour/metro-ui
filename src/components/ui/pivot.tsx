@@ -1,6 +1,11 @@
 "use client";
 import type { ComponentProps } from "react";
-import { Tabs as UI } from "@base-ui/react/tabs";
+import {
+  Tabs as SDKTabs,
+  TabsList,
+  TabsTab,
+  TabsPanel,
+} from "@ui-sdk/react/tabs";
 import { cn } from "@/lib/utils";
 import { useRef, useState, useLayoutEffect, useImperativeHandle } from "react";
 export function Pivot({
@@ -15,7 +20,7 @@ export function Pivot({
   onTouchCancel,
   ...props
 }: Omit<
-  ComponentProps<typeof UI.Root>,
+  ComponentProps<typeof SDKTabs>,
   "value" | "defaultValue" | "onValueChange"
 > & {
   value?: string;
@@ -38,10 +43,9 @@ export function Pivot({
         ":scope > [role=tablist] > [role=tab]",
       ),
     );
-  // Base UI keeps the outgoing panel mounted but inert during a change.
   const panel = () =>
     host.current!.querySelector<HTMLElement>(
-      ":scope > [role=tabpanel]:not([inert])",
+      ":scope > [role=tabpanel][data-selected]",
     );
   const canMove = () => !matchMedia("(prefers-reduced-motion: reduce)").matches;
   const slide = (el: HTMLElement, offset: number) => {
@@ -76,12 +80,11 @@ export function Pivot({
       ? -Math.sign(swipe.current)
       : Math.sign(index - previous);
     const before = headers.map((t) => t.offsetLeft);
-    headers.forEach(
-      (tab, i) =>
-        (tab.style.order = String(
-          (i - index + headers.length) % headers.length,
-        )),
-    );
+    headers.forEach((tab, i) => {
+      // Keep the public Metro styling hook alongside UI SDK's data-selected.
+      tab.toggleAttribute("data-active", i === index);
+      tab.style.order = String((i - index + headers.length) % headers.length);
+    });
     if (previous >= 0 && previous !== index) {
       const list = headers[index].parentElement!;
       list.scrollLeft = 0;
@@ -129,10 +132,12 @@ export function Pivot({
     } else if (content && dx) slide(content, dx);
   }
   return (
-    <UI.Root
+    <SDKTabs
       ref={host}
       value={active ?? null}
-      onValueChange={select}
+      onValueChange={(next) => {
+        if (next !== null) select(next);
+      }}
       className={(state) =>
         cn(
           "min-w-0 overflow-x-clip",
@@ -189,10 +194,9 @@ export function Pivot({
 export function PivotList({
   className,
   ...props
-}: ComponentProps<typeof UI.List>) {
+}: ComponentProps<typeof TabsList>) {
   return (
-    <UI.List
-      activateOnFocus
+    <TabsList
       className={(state) =>
         cn(
           "flex gap-5 overflow-x-auto [scrollbar-width:none]",
@@ -206,16 +210,16 @@ export function PivotList({
 export function PivotTrigger({
   className,
   ...props
-}: ComponentProps<typeof UI.Tab> & { value: string }) {
+}: ComponentProps<typeof TabsTab> & { value: string }) {
   return (
-    <UI.Tab
+    <TabsTab
       data-pivot-value={props.value}
       onFocus={(e) =>
         e.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" })
       }
       className={(state) =>
         cn(
-          "cursor-pointer motion-safe:transition-opacity motion-safe:duration-200 text-4xl font-light leading-tight text-nowrap opacity-55 data-[active]:opacity-100 hover:opacity-80 focus-visible:-outline-offset-2",
+          "cursor-pointer motion-safe:transition-opacity motion-safe:duration-200 text-4xl font-light leading-tight text-nowrap opacity-55 data-[selected]:opacity-100 hover:opacity-80 focus-visible:-outline-offset-2",
           typeof className === "function" ? className(state) : className,
         )
       }
@@ -226,9 +230,9 @@ export function PivotTrigger({
 export function PivotContent({
   className,
   ...props
-}: ComponentProps<typeof UI.Panel> & { value: string }) {
+}: ComponentProps<typeof TabsPanel> & { value: string }) {
   return (
-    <UI.Panel
+    <TabsPanel
       className={(state) =>
         cn(
           "mt-4 touch-pan-y",

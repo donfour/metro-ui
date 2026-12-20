@@ -1,6 +1,17 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { registrySchema, registryItemSchema } from "shadcn/schema";
 import catalog from "../src/catalog.json" with { type: "json" };
+import pkg from "../package.json" with { type: "json" };
+
+// UI SDK React shares the Core peer used by the tile grid. Pin the beta
+// pair for standalone installs as well as the full registry.
+function registryDependencies(packages) {
+  const deps = new Set(packages);
+  if (deps.has("@ui-sdk/react")) deps.add("@ui-sdk/core");
+  return [...deps].map((name) =>
+    name.startsWith("@ui-sdk/") ? name + "@" + pkg.dependencies[name] : name,
+  );
+}
 
 const out = "public/r";
 await mkdir(out, { recursive: true });
@@ -10,22 +21,20 @@ const ui = await Promise.all(
   catalog.map(async (entry) => {
     const path = "src/components/ui/" + entry.name + ".tsx";
     const content = await readFile(path, "utf8");
-    const dependencies = [
-      ...new Set(
-        [...content.matchAll(/from\s+["']([^"']+)["']/g)]
-          .map((match) => match[1])
-          .map((name) =>
-            name
-              .split("/")
-              .slice(0, name.startsWith("@") ? 2 : 1)
-              .join("/"),
-          )
-          .filter(
-            (name) =>
-              !name.startsWith("@/") && !["react", "react-dom"].includes(name),
-          ),
-      ),
-    ];
+    const dependencies = registryDependencies(
+      [...content.matchAll(/from\s+["']([^"']+)["']/g)]
+        .map((match) => match[1])
+        .map((name) =>
+          name
+            .split("/")
+            .slice(0, name.startsWith("@") ? 2 : 1)
+            .join("/"),
+        )
+        .filter(
+          (name) =>
+            !name.startsWith("@/") && !["react", "react-dom"].includes(name),
+        ),
+    );
     return {
       ...entry,
       type: "registry:ui",

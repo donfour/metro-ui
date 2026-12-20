@@ -1,6 +1,6 @@
 "use client";
 import type { ComponentProps } from "react";
-import { Button as BaseButton } from "@base-ui/react/button";
+import { Button as SDKButton } from "@ui-sdk/react/button";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
@@ -29,9 +29,9 @@ export function Button({
   size,
   className,
   ...props
-}: ComponentProps<typeof BaseButton> & VariantProps<typeof buttonVariants>) {
+}: ComponentProps<typeof SDKButton> & VariantProps<typeof buttonVariants>) {
   return (
-    <BaseButton
+    <SDKButton
       className={(state) =>
         cn(
           buttonVariants({ variant, size }),

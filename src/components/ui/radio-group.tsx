@@ -1,7 +1,10 @@
 "use client";
 import type { ComponentProps } from "react";
-import { Radio } from "@base-ui/react/radio";
-import { RadioGroup as Group } from "@base-ui/react/radio-group";
+import {
+  Radio,
+  RadioIndicator,
+  RadioGroup as Group,
+} from "@ui-sdk/react/radio";
 import { cn } from "@/lib/utils";
 export function RadioGroup({
   className,
@@ -22,9 +25,9 @@ export function RadioGroup({
 export function RadioGroupItem({
   className,
   ...props
-}: ComponentProps<typeof Radio.Root>) {
+}: ComponentProps<typeof Radio>) {
   return (
-    <Radio.Root
+    <Radio
       className={(state) =>
         cn(
           "grid size-6 cursor-pointer place-items-center rounded-full border-[2.5px] border-current data-[disabled]:opacity-50 focus-visible:outline-offset-4",
@@ -33,7 +36,7 @@ export function RadioGroupItem({
       }
       {...props}
     >
-      <Radio.Indicator className="size-3 rounded-full bg-current" />
-    </Radio.Root>
+      <RadioIndicator className="size-3 rounded-full bg-current" />
+    </Radio>
   );
 }

@@ -70,8 +70,9 @@
       "title": "Button",
       "description": "Outlined and accent actions with a subtle press response.",
       "dependencies": [
-        "@base-ui/react",
-        "class-variance-authority"
+        "@ui-sdk/react@0.1.0-beta.26",
+        "class-variance-authority",
+        "@ui-sdk/core@0.1.0-beta.26"
       ],
       "files": [
         {
@@ -86,8 +87,9 @@
       "title": "Checkbox",
       "description": "A square selection control for independent choices.",
       "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
+        "@ui-sdk/react@0.1.0-beta.26",
+        "lucide-react",
+        "@ui-sdk/core@0.1.0-beta.26"
       ],
       "files": [
         {
@@ -130,8 +132,9 @@
       "title": "Dialog",
       "description": "A modal message box with focus management and keyboard dismissal.",
       "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
+        "@ui-sdk/react@0.1.0-beta.26",
+        "lucide-react",
+        "@ui-sdk/core@0.1.0-beta.26"
       ],
       "files": [
         {
@@ -172,8 +175,9 @@
       "title": "List Picker",
       "description": "Choose a single option from a compact, keyboard-accessible list.",
       "dependencies": [
-        "@base-ui/react",
-        "lucide-react"
+        "@ui-sdk/react@0.1.0-beta.26",
+        "lucide-react",
+        "@ui-sdk/core@0.1.0-beta.26"
       ],
       "files": [
         {
@@ -201,7 +205,7 @@
       "title": "Live Tile Grid",
       "description": "Hold to edit tiles. Use Space to pick up or drop and arrow keys to move.",
       "dependencies": [
-        "@ui-sdk/core",
+        "@ui-sdk/core@0.1.0-beta.26",
         "lucide-react"
       ],
       "files": [
@@ -269,7 +273,8 @@
       "title": "Pivot",
       "description": "Switch between related views by tapping, swiping, or using arrow keys.",
       "dependencies": [
-        "@base-ui/react"
+        "@ui-sdk/react@0.1.0-beta.26",
+        "@ui-sdk/core@0.1.0-beta.26"
       ],
       "files": [
         {
@@ -310,7 +315,8 @@
       "title": "Radio Group",
       "description": "A single choice from a set of visible options.",
       "dependencies": [
-        "@base-ui/react"
+        "@ui-sdk/react@0.1.0-beta.26",
+        "@ui-sdk/core@0.1.0-beta.26"
       ],
       "files": [
         {
@@ -325,7 +331,8 @@
       "title": "Slider",
       "description": "A continuous value control with a rectangular thumb and an accent track.",
       "dependencies": [
-        "@base-ui/react"
+        "@ui-sdk/react@0.1.0-beta.26",
+        "@ui-sdk/core@0.1.0-beta.26"
       ],
       "files": [
         {
@@ -340,7 +347,8 @@
       "title": "Switch",
       "description": "A two-state setting with a sliding rectangular handle.",
       "dependencies": [
-        "@base-ui/react"
+        "@ui-sdk/react@0.1.0-beta.26",
+        "@ui-sdk/core@0.1.0-beta.26"
       ],
       "files": [
         {
@@ -397,9 +405,9 @@
       "description": "All Metro controls and the Metro theme",
       "dependencies": [
         "lucide-react",
-        "@base-ui/react",
+        "@ui-sdk/react@0.1.0-beta.26",
         "class-variance-authority",
-        "@ui-sdk/core"
+        "@ui-sdk/core@0.1.0-beta.26"
       ],
       "files": [
         {

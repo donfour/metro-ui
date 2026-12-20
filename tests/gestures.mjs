@@ -29,6 +29,15 @@ try {
   const status = btn("Notifications").locator("svg, time");
   assert.equal(await status.count(), 4);
   assert.equal(await status.filter({ visible: true }).count(), 0);
+  const startGap = async () => {
+    const tray = await btn("Notifications").boundingBox();
+    const tile = await page
+      .locator(".wp-start [data-cell]")
+      .first()
+      .boundingBox();
+    return ((tile.y - tray.y) * 480) / tray.width;
+  };
+  assert.ok(Math.abs((await startGap()) - 22) < 0.5);
   const portraits = () =>
     page
       .locator(".wp-tile.People .mosaic img")
@@ -56,6 +65,15 @@ try {
   await touch("Start", 95, 105);
   await sleep(590);
   await btn("Resize Phone to wide").waitFor();
+  assert.ok(Math.abs((await startGap()) - 22) < 0.5);
+  assert.ok(
+    await btn("Unpin Phone").evaluate((button) => {
+      const rect = button.getBoundingClientRect();
+      return button.contains(
+        document.elementFromPoint(rect.x + rect.width / 2, rect.y + 2),
+      );
+    }),
+  );
   await touch("Move", 159, 102);
   await touch("Move", 298, 120);
   await sleep(90);
@@ -116,6 +134,7 @@ try {
   );
   await page.setViewportSize({ width: 600, height: 844 });
   assert.equal(await status.filter({ visible: true }).count(), 4);
+  assert.ok(Math.abs((await startGap()) - 44) < 0.5);
   await btn("Notifications").click();
   await btn("CLEAR ALL").waitFor();
   assert.deepEqual(errors, []);

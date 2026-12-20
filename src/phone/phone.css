@@ -472,12 +472,23 @@ button:active {
   .tray > * {
     display: none;
   }
+  /* Share Start's estimated 22/480 gap between the swipe area and the grid. */
+  .device:has(> .screen .wp-start) {
+    --start-padding: 0px;
+  }
+  .device:has(> .screen .wp-start) > .tray {
+    height: calc(100cqw * 22 / 480 - var(--start-padding));
+  }
+  /* Make room for the unpin control without moving the first row. */
+  .device:has(> .screen .wp-start [data-editing]) {
+    --start-padding: var(--cell-gap);
+  }
 }
 .hardware {
   height: 13.333cqw;
 }
 .wp-start {
-  padding: var(--cell-gap) var(--edge) 0;
+  padding: var(--start-padding, var(--cell-gap)) var(--edge) 0;
 }
 .wp-start .wp-tile {
   height: 100%;
@@ -535,9 +546,6 @@ button:active {
 }
 .more .wp-tile {
   font-size: 2.8cqw;
-}
-.screen:has([data-editing]) .wp-start {
-  padding-top: var(--cell-gap);
 }
 .wp-start [data-tool] {
   width: 9cqw;

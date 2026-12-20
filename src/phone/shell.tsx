@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { Camera, Sun, Volume2, Lock } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { ContextMenu } from "../components/ui/context-menu";
@@ -59,7 +59,7 @@ export function SystemPanel({
   menu,
   pin,
   pinned,
-  pull,
+  pullRef,
 }: {
   layer: Layer;
   open: (l: Layer) => void;
@@ -76,7 +76,7 @@ export function SystemPanel({
   menu: AppName;
   pin: () => void;
   pinned: boolean;
-  pull: number;
+  pullRef: Ref<(distance: number) => void>;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const close = () => open("");
@@ -88,6 +88,7 @@ export function SystemPanel({
     else if (layer !== "menu") el.focus();
     if (
       layer !== "menu" &&
+      layer !== "center" &&
       !matchMedia("(prefers-reduced-motion: reduce)").matches
     )
       el.firstElementChild?.animate(
@@ -98,7 +99,7 @@ export function SystemPanel({
                 { transform: "perspective(800px) rotateX(-90deg)" },
                 { transform: "none" },
               ]
-            : layer === "center" || layer === "volume"
+            : layer === "volume"
               ? [{ translate: "0 -100%" }, { translate: "0 0" }]
               : [{ opacity: 0 }, { opacity: 1 }],
         { duration: layer === "tasks" ? 250 : 300, easing: "ease-out" },
@@ -110,7 +111,8 @@ export function SystemPanel({
       return () => clearTimeout(t);
     }
   }, [layer, volume]);
-  if ((!layer && !pull) || layer === "lock") return null;
+  if (layer === "lock") return null;
+  const center = !layer || layer === "center";
   function start(name: AppName) {
     close();
     go(name);
@@ -126,25 +128,21 @@ export function SystemPanel({
   return (
     <div
       className={
-        "absolute inset-x-0 top-0 bottom-[6%] z-30 overflow-auto outline-none" +
+        "absolute inset-x-0 top-0 bottom-[6%] z-30 outline-none" +
+        (center ? " overflow-clip" : " overflow-auto") +
         (layer === "reset" ? " bg-black/60" : "")
       }
       ref={ref}
+      inert={!layer}
       tabIndex={-1}
-      style={
-        pull
-          ? {
-              translate: "0 calc(-100% + " + pull + "px)",
-              pointerEvents: "none",
-            }
-          : undefined
-      }
       onClick={(e) => {
-        if (e.target === e.currentTarget) close();
+        if (!center && e.target === e.currentTarget) close();
       }}
     >
-      {(layer === "center" || !!pull) && (
+      {center && (
         <ActionCenter
+          open={layer === "center"}
+          pullRef={pullRef}
           notices={notices}
           dismiss={dismiss}
           onSettings={() => start("Settings")}

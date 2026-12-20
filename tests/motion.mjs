@@ -20,6 +20,7 @@ try {
         const { duration, delay } = a.effect.getTiming();
         return {
           label: element.getAttribute("aria-label"),
+          tile: element.classList.contains("wp-tile"),
           title: element.dataset.metroTitle,
           duration,
           delay,
@@ -37,7 +38,11 @@ try {
   assert.ok(
     Math.abs(tapped.delay - Math.max(...rest.map((t) => t.delay)) - 150) < 0.01,
   );
-  assert.equal(rest.sort((a, b) => a.delay - b.delay)[0].label, "Settings");
+  // The All Apps link can also be visible below the last row of tiles.
+  const firstTile = rest
+    .filter((f) => f.tile)
+    .sort((a, b) => a.delay - b.delay)[0];
+  assert.equal(firstTile.label, "Settings");
   const rows = launch.filter((f) => f.duration === 180);
   assert.ok(
     rows.length >= 6 &&

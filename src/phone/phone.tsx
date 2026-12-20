@@ -112,7 +112,8 @@ function Phone() {
   const [volume, adjust] = useSaved("volume", 15);
   const [layer, open] = useState<Layer>("");
   const [focusUnlock, setFocusUnlock] = useState(false);
-  const [pull, drag] = useState(0);
+  const pullCenter = useRef<((distance: number) => void) | null>(null);
+  const [pulling, setPulling] = useState(false);
   const [menu, context] = useState<AppName>("Phone");
   const [haptics, vibrate] = useSaved("haptics", false);
   const [editing, editMode] = useState(false);
@@ -475,7 +476,7 @@ function Phone() {
             board={board}
             save={save}
             wall={photos[wall]}
-            pause={!active || !!layer || !!pull}
+            pause={!active || !!layer || pulling}
             weather={weather}
             next={next}
             alarm={alarm}
@@ -912,7 +913,10 @@ function Phone() {
         inert={layer === "lock"}
         now={now}
         onOpen={() => open("center")}
-        onPull={drag}
+        onPull={(distance) => {
+          pullCenter.current?.(distance);
+          setPulling(distance > 0);
+        }}
       />
       <div
         className="screen"
@@ -997,7 +1001,7 @@ function Phone() {
       <SystemPanel
         layer={layer}
         open={open}
-        pull={pull}
+        pullRef={pullCenter}
         light={light}
         change={changeTheme}
         tasks={taskList}

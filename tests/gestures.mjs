@@ -86,9 +86,45 @@ try {
   );
   await btn("Back").tap();
   await sleep(125);
+  const center = page.locator('[aria-label="Action center"]');
+  const panelBottom = () =>
+    center.evaluate((el) => el.getBoundingClientRect().bottom);
+  const rest = () =>
+    center.evaluate(async (el) => {
+      await Promise.all(
+        el.getAnimations().map((animation) => animation.finished),
+      );
+    });
+  const height = await center.evaluate(
+    (el) => el.getBoundingClientRect().height,
+  );
+  // A short drag should retract, even if the browser also dispatches a click.
+  await touch("Start", 135, 15);
+  await touch("Move", 135, 45);
+  assert.ok(Math.abs((await panelBottom()) - 30) < 1);
+  await touch("End");
+  await rest();
+  assert.ok(Math.abs(await panelBottom()) < 1);
   await touch("Start", 135, 15);
   await touch("Move", 140, 180);
+  assert.ok(Math.abs((await panelBottom()) - 165) < 1);
   await touch("End");
+  await btn("CLEAR ALL").waitFor();
+  const opening = await panelBottom();
+  assert.ok(opening >= 164 && opening < height);
+  await rest();
+  assert.ok(Math.abs((await panelBottom()) - height) < 1);
+  const handle = await btn("Close notifications").boundingBox();
+  const y = Math.round(handle.y + handle.height / 2);
+  await touch("Start", 195, y);
+  await touch("Move", 195, y - 180);
+  assert.ok(Math.abs((await panelBottom()) - (height - 180)) < 1);
+  await touch("End");
+  const closing = await panelBottom();
+  assert.ok(closing > 0 && closing <= height - 179);
+  await rest();
+  assert.ok(Math.abs(await panelBottom()) < 1);
+  await btn("Notifications").tap();
   await btn("CLEAR ALL").waitFor();
   await btn("Back").tap();
   await sleep(125);
@@ -137,6 +173,10 @@ try {
   assert.ok(Math.abs((await startGap()) - 44) < 0.5);
   await btn("Notifications").click();
   await btn("CLEAR ALL").waitFor();
+  assert.equal(await center.evaluate((el) => el.getAnimations().length), 0);
+  await btn("Close notifications").click();
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
+  assert.equal(await center.evaluate((el) => el.getAnimations().length), 0);
   assert.deepEqual(errors, []);
   console.log(
     "Touch editing, tray gesture, panorama, held Back, close, tile cycle and reduced motion passed",

@@ -135,6 +135,12 @@ Existing projects can keep their shadcn configuration. Reinstall the controls yo
 | tile-flip | TileFlip |
 | toast | Toast |
 
+## Action Center gestures
+
+Swipe down from the top edge to open Action Center. Swipe up on the bottom handle to close it. You can also tap either control. The notification list scrolls independently, and swiping a notification to the right dismisses it.
+
+To use both gestures in your app, keep `ActionCenter` mounted in a clipped container and control its `open` prop. Pass it a `pullRef` created with `useRef<((distance: number) => void) | null>(null)`. Forward the tray's drag distance with `onPull={(distance) => pullRef.current?.(distance)}` and update `open` from `SystemTray.onOpen` and `ActionCenter.onClose`. The panel follows the drag and finishes from the release point. Reduced motion skips the finishing animation.
+
 ## Page transitions
 
 Try [MetroTransition in slow motion](https://donfour.github.io/metro-ui/#metro-transition). In the [phone demo](https://donfour.github.io/metro-ui/phone/), open Messaging, select a conversation, then press Back to see the contact name return to the list.

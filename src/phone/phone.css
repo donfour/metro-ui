@@ -464,6 +464,15 @@ button:active {
   padding: 0 var(--edge);
   font-size: 4.16cqw;
 }
+@media (width < 600px) {
+  /* Keep the top edge available for pulling down Action Center. */
+  .tray {
+    height: var(--edge);
+  }
+  .tray > * {
+    display: none;
+  }
+}
 .hardware {
   height: 13.333cqw;
 }

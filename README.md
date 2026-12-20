@@ -26,7 +26,7 @@ Open [the local phone](http://localhost:3000/phone/) to try this branch. The Git
 - **Apps** — Swipe left from Start, tap a letter to jump, or hold an app to pin it again. In Settings, try a six-column grid and a photo behind the tiles.
 - **Reset** — In Settings, select **reset demo** and confirm to restore the original Start layout, dark theme, Cyan accent and backgrounds. This removes custom folders and keeps your personal data.
 - **Lock screen** — Add an upcoming appointment in Calendar and resize its tile to wide. Lock from Settings or press F3 to see the same appointment. Swipe up to unlock.
-- **System controls** — Pull down the status bar for Action Center. Hold Back or press F2 for recent apps. Tap a card to return, or swipe it down to close. Try switching away from an unfinished message and returning to the draft.
+- **System controls** — On mobile, swipe down from the top edge of the demo to open Action Center. On desktop, click or pull down the status bar. Hold Back or press F2 for recent apps. Tap a card to return, or swipe it down to close. Try switching away from an unfinished message and returning to the draft.
 - **Music** — Swipe between Panorama sections. Use the app bar's ellipsis to open a local audio file. Sample tracks use Web Audio. Playback stops when you leave Music.
 
 ### Local data and offline use

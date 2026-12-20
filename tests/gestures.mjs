@@ -26,6 +26,9 @@ page.on("pageerror", (e) => errors.push(e.message));
 try {
   await page.goto(base);
   await btn("Phone").waitFor();
+  const status = btn("Notifications").locator("svg, time");
+  assert.equal(await status.count(), 4);
+  assert.equal(await status.filter({ visible: true }).count(), 0);
   const portraits = () =>
     page
       .locator(".wp-tile.People .mosaic img")
@@ -111,6 +114,10 @@ try {
       .evaluate((el) => el.getAnimations({ subtree: true }).length),
     0,
   );
+  await page.setViewportSize({ width: 600, height: 844 });
+  assert.equal(await status.filter({ visible: true }).count(), 4);
+  await btn("Notifications").click();
+  await btn("CLEAR ALL").waitFor();
   assert.deepEqual(errors, []);
   console.log(
     "Touch editing, tray gesture, panorama, held Back, close, tile cycle and reduced motion passed",

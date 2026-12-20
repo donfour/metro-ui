@@ -37,9 +37,15 @@ The browser saves the tile layout, preferences, notes, appointments and last for
 
 Weather sends your city search or, with permission, coordinates rounded to two decimal places to [Open-Meteo](https://open-meteo.com/). Saved locations can refresh on return to the app. Use **forget location** to clear the selection.
 
-On iPhone, open the [phone demo](https://donfour.github.io/metro-ui/phone/) in Safari. Tap **Share → Add to Home Screen**, enable **Open as Web App** if shown, then tap **Add**. Launch Metro Phone from the new icon to hide Safari’s toolbar. The iOS status bar may remain visible.
-
 To test offline launch, run `npm run build` followed by `npm run preview`. Open [the phone](http://localhost:3000/phone/) once while online and let the service worker finish installing. Its scope is limited to the phone path. The docs and registry stay outside that scope. Installation support depends on the browser and requires HTTPS or localhost.
+
+### Add Metro Phone to your Home Screen
+
+On Android and iOS, the [phone demo](https://donfour.github.io/metro-ui/phone/) offers installation after a four-second pause following interaction. Dismiss the dialog to hide the suggestion for seven days in this browser. **Settings → install Metro Phone** reopens it at any time. Desktop browsers and the standalone app skip both the suggestion and the Settings button.
+
+On Android, tap **install** and confirm in the browser. If the browser hasn't offered installation, the dialog shows how to use Chrome’s **⋮ → Add to Home screen** menu.
+
+On iPhone or iPad, open the demo in Safari. Tap **Share → Add to Home Screen**, enable **Open as Web App** if shown, then tap **Add**. Launch Metro Phone from the new icon to hide Safari’s toolbar. The iOS status bar may remain visible.
 
 ![Start screen](docs/phone.png)
 

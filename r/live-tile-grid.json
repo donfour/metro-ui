@@ -4,7 +4,7 @@
   "title": "Live Tile Grid",
   "description": "Hold to edit tiles. Use Space to pick up or drop and arrow keys to move.",
   "dependencies": [
-    "@ui-sdk/core",
+    "@ui-sdk/core@0.1.0-beta.26",
     "lucide-react"
   ],
   "files": [

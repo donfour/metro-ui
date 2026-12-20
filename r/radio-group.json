@@ -4,12 +4,13 @@
   "title": "Radio Group",
   "description": "A single choice from a set of visible options.",
   "dependencies": [
-    "@base-ui/react"
+    "@ui-sdk/react@0.1.0-beta.26",
+    "@ui-sdk/core@0.1.0-beta.26"
   ],
   "files": [
     {
       "path": "src/components/ui/radio-group.tsx",
-      "content": "\"use client\";\nimport type { ComponentProps } from \"react\";\nimport { Radio } from \"@base-ui/react/radio\";\nimport { RadioGroup as Group } from \"@base-ui/react/radio-group\";\nimport { cn } from \"@/lib/utils\";\nexport function RadioGroup({\n  className,\n  ...props\n}: ComponentProps<typeof Group>) {\n  return (\n    <Group\n      className={(state) =>\n        cn(\n          \"grid gap-3\",\n          typeof className === \"function\" ? className(state) : className,\n        )\n      }\n      {...props}\n    />\n  );\n}\nexport function RadioGroupItem({\n  className,\n  ...props\n}: ComponentProps<typeof Radio.Root>) {\n  return (\n    <Radio.Root\n      className={(state) =>\n        cn(\n          \"grid size-6 cursor-pointer place-items-center rounded-full border-[2.5px] border-current data-[disabled]:opacity-50 focus-visible:outline-offset-4\",\n          typeof className === \"function\" ? className(state) : className,\n        )\n      }\n      {...props}\n    >\n      <Radio.Indicator className=\"size-3 rounded-full bg-current\" />\n    </Radio.Root>\n  );\n}\n",
+      "content": "\"use client\";\nimport type { ComponentProps } from \"react\";\nimport {\n  Radio,\n  RadioIndicator,\n  RadioGroup as Group,\n} from \"@ui-sdk/react/radio\";\nimport { cn } from \"@/lib/utils\";\nexport function RadioGroup({\n  className,\n  ...props\n}: ComponentProps<typeof Group>) {\n  return (\n    <Group\n      className={(state) =>\n        cn(\n          \"grid gap-3\",\n          typeof className === \"function\" ? className(state) : className,\n        )\n      }\n      {...props}\n    />\n  );\n}\nexport function RadioGroupItem({\n  className,\n  ...props\n}: ComponentProps<typeof Radio>) {\n  return (\n    <Radio\n      className={(state) =>\n        cn(\n          \"grid size-6 cursor-pointer place-items-center rounded-full border-[2.5px] border-current data-[disabled]:opacity-50 focus-visible:outline-offset-4\",\n          typeof className === \"function\" ? className(state) : className,\n        )\n      }\n      {...props}\n    >\n      <RadioIndicator className=\"size-3 rounded-full bg-current\" />\n    </Radio>\n  );\n}\n",
       "type": "registry:ui"
     }
   ],

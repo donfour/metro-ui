@@ -4,13 +4,14 @@
   "title": "Checkbox",
   "description": "A square selection control for independent choices.",
   "dependencies": [
-    "@base-ui/react",
-    "lucide-react"
+    "@ui-sdk/react@0.1.0-beta.26",
+    "lucide-react",
+    "@ui-sdk/core@0.1.0-beta.26"
   ],
   "files": [
     {
       "path": "src/components/ui/checkbox.tsx",
-      "content": "\"use client\";\nimport type { ComponentProps } from \"react\";\nimport { Checkbox as UI } from \"@base-ui/react/checkbox\";\nimport { cn } from \"@/lib/utils\";\nimport { Check } from \"lucide-react\";\nexport function Checkbox({\n  className,\n  ...props\n}: ComponentProps<typeof UI.Root>) {\n  return (\n    <UI.Root\n      className={(state) =>\n        cn(\n          \"grid size-6 shrink-0 place-content-center border-[2.5px] border-current cursor-pointer data-[disabled]:opacity-40 focus-visible:outline-offset-4 active:bg-[var(--metro-accent,#1ba1e2)]\",\n          typeof className === \"function\" ? className(state) : className,\n        )\n      }\n      {...props}\n    >\n      <UI.Indicator className=\"data-[indeterminate]:h-1 data-[indeterminate]:w-3 data-[indeterminate]:bg-current data-[indeterminate]:[&>svg]:hidden\">\n        <Check\n          strokeWidth={3.7}\n          size={23}\n          className=\"-translate-y-0.5 translate-x-0.5\"\n        />\n      </UI.Indicator>\n    </UI.Root>\n  );\n}\n",
+      "content": "\"use client\";\nimport type { ComponentProps } from \"react\";\nimport {\n  Checkbox as SDKCheckbox,\n  CheckboxIndicator,\n} from \"@ui-sdk/react/checkbox\";\nimport { cn } from \"@/lib/utils\";\nimport { Check } from \"lucide-react\";\ntype Props = ComponentProps<typeof SDKCheckbox>;\ntype Change = NonNullable<Props[\"onCheckedChange\"]>;\n\nexport function Checkbox({\n  indeterminate,\n  checked,\n  onCheckedChange,\n  className,\n  ...props\n}: Omit<Props, \"onCheckedChange\"> & {\n  indeterminate?: boolean;\n  onCheckedChange?: (checked: boolean, details: Parameters<Change>[1]) => void;\n}) {\n  return (\n    <SDKCheckbox\n      checked={indeterminate ? \"indeterminate\" : checked}\n      onCheckedChange={(next, details) =>\n        onCheckedChange?.(next === true, details)\n      }\n      className={(state) =>\n        cn(\n          \"grid size-6 shrink-0 place-content-center border-[2.5px] border-current cursor-pointer data-[disabled]:opacity-40 focus-visible:outline-offset-4 active:bg-[var(--metro-accent,#1ba1e2)]\",\n          typeof className === \"function\" ? className(state) : className,\n        )\n      }\n      {...props}\n    >\n      <CheckboxIndicator className=\"data-[indeterminate]:h-1 data-[indeterminate]:w-3 data-[indeterminate]:bg-current data-[indeterminate]:[&>svg]:hidden\">\n        <Check\n          strokeWidth={3.7}\n          size={23}\n          className=\"-translate-y-0.5 translate-x-0.5\"\n        />\n      </CheckboxIndicator>\n    </SDKCheckbox>\n  );\n}\n",
       "type": "registry:ui"
     }
   ],

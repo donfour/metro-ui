@@ -168,6 +168,10 @@ Use `npm run build:pages` to generate `dist-pages/` without publishing.
 - For browser tests, start `npm run preview` after building, then run `npm run test:browser` in another terminal. Set `CHROMIUM_PATH` if Chromium isn't at `/usr/bin/chromium`. The tests use `TEST_URL` or `http://127.0.0.1:3000/`.
 - To host the registry, set `REGISTRY_URL` to the public site URL. For a subdirectory, pass its base path to Vite, for example `npm run build -- --base=/metro-ui/`. Serve the contents of `dist/` at that URL. The CLI must be able to fetch `/r/*.json` without a browser login. You can also serve just `dist/r` from a static host and use its URLs directly.
 
+## License
+
+Metro UI’s original code and documentation are available under the [MIT License](LICENSE). Third-party dependencies, fonts, icons, and photographs retain their respective licenses.
+
 ## References and assets
 
 An independent implementation informed by Microsoft's [Windows Phone design library](https://learn.microsoft.com/en-us/previous-versions/windows/apps/hh202915%28v=vs.105%29) and the [metroweb design reference](https://wp8.vercel.app/design). No Microsoft font binaries or original PSDs are bundled. Windows and Windows Phone are Microsoft trademarks.

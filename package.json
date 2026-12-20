@@ -10,7 +10,7 @@
     "build": "tsc --noEmit && npm run registry:build && vite build",
     "preview": "vite preview",
     "test": "npm run registry:build && node --test tests/*.test.mjs",
-    "test:browser": "node tests/browser.mjs && node tests/phone.mjs && node tests/motion.mjs && node tests/shell.mjs && node tests/gestures.mjs && node tests/install.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/phone.mjs && node tests/motion.mjs && node tests/shell.mjs && node tests/gestures.mjs",
     "build:pages": "npm run build -- --base=/metro-ui/ --outDir=dist-pages",
     "deploy": "npm run build:pages && gh-pages -d dist-pages --nojekyll"
   },

@@ -32,7 +32,6 @@ import {
   type AppName,
 } from "./data";
 import { Home } from "./home";
-import { InstallDialog, isStandalone, useInstall } from "./install";
 import { Clock, Music, Calculator } from "./tools";
 import { SystemTray } from "../components/ui/system-tray";
 import { LockScreen } from "../components/ui/lock-screen";
@@ -119,9 +118,6 @@ function Phone() {
   const [toast, notify] = useState("");
   const [dismissed, dismiss] = useState<string[]>([]);
   const [active, setActive] = useState(true);
-  const install = useInstall(
-    !active || !!layer || !!pull || editing || page === "Camera",
-  );
   const tasks = useRef(new Map<string, Task>());
   // A task is the most recent page in an app. Keep the underlying list position
   // and Pivot separately so Back can return from a resumed detail screen.
@@ -336,7 +332,7 @@ function Phone() {
   }
   useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (e.defaultPrevented || install.open) return;
+      if (e.defaultPrevented) return;
       if (layer === "lock") return;
       if (e.key === "Escape") {
         e.preventDefault();
@@ -382,7 +378,13 @@ function Phone() {
       currentPath.current = path;
       setDirection(reverse ? "back" : "forward");
       if (!closed.current)
-        open(!old && !location.hash && isStandalone() ? "lock" : "");
+        open(
+          !old &&
+            !location.hash &&
+            matchMedia("(display-mode: standalone)").matches
+            ? "lock"
+            : "",
+        );
       closed.current = "";
       editMode(false);
       notify("");
@@ -467,7 +469,7 @@ function Phone() {
             board={board}
             save={save}
             wall={photos[wall]}
-            pause={!active || !!layer || !!pull || install.open}
+            pause={!active || !!layer || !!pull}
             weather={weather}
             next={next}
             alarm={alarm}
@@ -819,15 +821,6 @@ function Phone() {
               >
                 reset demo
               </Button>
-              {install.available && (
-                <Button
-                  className="w-full"
-                  aria-haspopup="dialog"
-                  onClick={install.show}
-                >
-                  install Metro Phone
-                </Button>
-              )}
             </div>
             <div data-metro-item className="settings-extra">
               <label>
@@ -988,7 +981,6 @@ function Phone() {
           />
         </div>
       )}
-      <InstallDialog install={install} accent={accents[accent]} />
       <SystemPanel
         layer={layer}
         open={open}

@@ -111,6 +111,7 @@ function Phone() {
   const [track, setTrack] = useSaved("track", "");
   const [volume, adjust] = useSaved("volume", 15);
   const [layer, open] = useState<Layer>("");
+  const [focusUnlock, setFocusUnlock] = useState(false);
   const [pull, drag] = useState(0);
   const [menu, context] = useState<AppName>("Phone");
   const [haptics, vibrate] = useSaved("haptics", false);
@@ -139,6 +140,11 @@ function Phone() {
     if (layer !== "reset") return;
     return () => resetTrigger.current?.focus({ preventScroll: true });
   }, [layer]);
+  // A standalone launch should not focus the full-screen Unlock button.
+  function lockPhone(fromKeyboard: boolean) {
+    setFocusUnlock(fromKeyboard);
+    open("lock");
+  }
   function resetDemo() {
     save(startBoard);
     select(defaultAppearance.accent);
@@ -339,7 +345,7 @@ function Phone() {
         back();
       }
       if (e.key === "F2") showTasks();
-      if (e.key === "F3") open("lock");
+      if (e.key === "F3") lockPhone(true);
       if (e.key === "AudioVolumeUp" || e.key === "AudioVolumeDown") {
         e.preventDefault();
         open("volume");
@@ -865,7 +871,9 @@ function Phone() {
                   </button>
                 ))}
               </div>
-              <Button onClick={() => open("lock")}>lock phone</Button>
+              <Button onClick={(e) => lockPhone(e.detail === 0)}>
+                lock phone
+              </Button>
             </div>
           </>
         );
@@ -900,7 +908,12 @@ function Phone() {
       className={"device" + (light ? " light" : "")}
       style={{ "--metro-accent": accents[accent] } as React.CSSProperties}
     >
-      <SystemTray now={now} onOpen={() => open("center")} onPull={drag} />
+      <SystemTray
+        inert={layer === "lock"}
+        now={now}
+        onOpen={() => open("center")}
+        onPull={drag}
+      />
       <div
         className="screen"
         inert={!!layer}
@@ -1013,7 +1026,7 @@ function Phone() {
       />
       {layer === "lock" && (
         <LockScreen
-          autoFocus
+          autoFocus={focusUnlock}
           now={now}
           background={photos[lockPhoto] ?? photos[0]}
           onUnlock={() => open("")}

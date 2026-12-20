@@ -116,6 +116,9 @@ try {
   await button("Unlock")
     .getByText(/Studio session/)
     .waitFor();
+  assert.ok(
+    await button("Unlock").evaluate((el) => el.matches(":focus-visible")),
+  );
   await shot("lock");
   await page.mouse.move(190, 620);
   await page.mouse.down();
@@ -326,10 +329,26 @@ try {
   console.log(
     "Reset cancellation, Back, persistent defaults and retained data passed",
   );
-  assert.deepEqual(errors, []);
   console.log(
     "Camera stream, durable photo storage, deletion and offline launch passed",
   );
+  await page.addInitScript(() => {
+    const match = window.matchMedia.bind(window);
+    window.matchMedia = (query) =>
+      match(query === "(display-mode: standalone)" ? "all" : query);
+  });
+  await page.goto(base);
+  const unlock = button("Unlock");
+  await unlock.waitFor();
+  const outline = () =>
+    unlock.evaluate((el) => getComputedStyle(el).outlineStyle);
+  assert.equal(await outline(), "none");
+  await page.keyboard.press("Tab");
+  assert.equal(await outline(), "solid");
+  await page.keyboard.press("Enter");
+  await unlock.waitFor({ state: "hidden" });
+  assert.deepEqual(errors, []);
+  console.log("Standalone launch and keyboard unlock passed");
 } catch (e) {
   console.error(
     errors,

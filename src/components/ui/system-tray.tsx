@@ -2,11 +2,13 @@
 import { useRef, type ReactNode } from "react";
 import { BatteryFull, Signal, Wifi } from "lucide-react";
 export function SystemTray({
+  inert,
   now,
   onOpen,
   onPull,
   children,
 }: {
+  inert?: boolean;
   now: Date;
   onOpen: () => void;
   onPull?: (distance: number) => void;
@@ -15,6 +17,7 @@ export function SystemTray({
   const y = useRef(0);
   return (
     <button
+      inert={inert}
       className="tray flex items-center px-[5%] h-[6.667cqw] shrink-0 gap-[2cqw] text-[4.16cqw] touch-none [&>svg]:w-[4.16cqw]"
       aria-label="Notifications"
       onPointerDown={(e) => {
